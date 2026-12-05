@@ -144,7 +144,7 @@ If future user demand creates a concrete EVM/on-chain need, the project will eva
 - [ ] **C-DOC-1** — Root `CHANGELOG.md` with per-package section and `1.0.0` entry. _Open: only the `1.0.0` entry, written with the tag. The root changelog is the only one (no package ships its own); it lists the packages, and every entry since `1.0.0-rc.1` opens with a **Packages** section, which [SDK-Release-Checklist.md](SDK-Release-Checklist.md) requires for each release._
 - [x] **C-DOC-2** — `MIGRATION-0.x-to-1.0.md` per SDK.
 - [x] **C-DOC-3** — `DEPRECATION-POLICY.md` updated with strict SemVer post-1.0.
-- [ ] **C-DOC-4** — Quickstart validated by ≥1 external contributor on a clean machine.
+- [x] **C-DOC-4** — Quickstart validated by ≥1 external contributor on a clean machine. _Evidence: darklordVirtual ran both Quickstart examples on 2026-12-05 on Debian GNU/Linux 13 (x86-64), in a fresh Python virtual environment and an empty npm directory, with the SDKs installed from the public registries (`agent-did-sdk==1.0.0rc5` on Python 3.12.16, `@agentdid/sdk@1.0.0-rc.5` on Node.js 24.22.3). Both returned `ok: true` without code changes ([#319](https://github.com/edisonduran/agent-did/issues/319#issuecomment-7443868963)). The only issue was proxy settings in the reporter's own shell, not the Quickstart._
 - [x] **C-DOC-5** — `docs/INDEX.md` with a **"Releases"** section pointing to CHANGELOG and compatibility matrix.
 - [ ] **C-DOC-6** — README no longer carries the *"Public Review v1"* phrasing (replaced with *"Stable 1.0"*) — only at the moment of the final tag.
 
