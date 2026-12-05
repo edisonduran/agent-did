@@ -1,22 +1,29 @@
 name: Registry Install Smoke (C-QA-9)
 
-# Installs the published release-train packages from npm/PyPI on ephemeral runners.
-# The repository is intentionally not checked out, so nothing local can leak into the install.
+# Installs the published release-train packages from npm/PyPI on ephemeral runners and runs the
+# QUICKSTART.md examples exactly as written. The install and test jobs never check out the
+# repository, so nothing local can leak into the install: a separate job reads only QUICKSTART.md
+# and hands the code blocks and install versions to them.
 
 on:
   workflow_dispatch:
     inputs:
       npm_version:
-        description: "npm version or dist-tag for @agentdid/* (e.g. next, 1.0.0-rc.5)"
-        required: true
-        default: "next"
+        description: "npm version or dist-tag for @agentdid/* (empty = the one QUICKSTART.md installs)"
+        required: false
+        default: ""
       pypi_version:
-        description: "PyPI version for agent-did-* packages (e.g. 1.0.0rc5)"
-        required: true
-        default: "1.0.0rc5"
+        description: "PyPI version for agent-did-* packages (empty = the one QUICKSTART.md pins)"
+        required: false
+        default: ""
   pull_request:
     paths:
       - ".github/workflows/registry-install-smoke.yml"
+      - "QUICKSTART.md"
+  schedule:
+    # Weekly, so a registry or platform change that breaks the documented install shows up
+    # without waiting for the next release.
+    - cron: '41 8 * * 1'
 
 permissions:
   contents: read
@@ -25,63 +32,171 @@ concurrency:
   group: registry-install-smoke-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  NPM_VERSION: ${{ inputs.npm_version || 'next' }}
-  PYPI_VERSION: ${{ inputs.pypi_version || '1.0.0rc5' }}
-
 jobs:
+  quickstart-source:
+    name: Extract QUICKSTART.md examples
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      npm_version: ${{ steps.extract.outputs.npm_version }}
+      pypi_version: ${{ steps.extract.outputs.pypi_version }}
+    steps:
+      - name: Checkout QUICKSTART.md only
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: QUICKSTART.md
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Extract code blocks and install versions
+        id: extract
+        env:
+          NPM_INPUT: ${{ inputs.npm_version }}
+          PYPI_INPUT: ${{ inputs.pypi_version }}
+        run: |
+          mkdir quickstart
+          python3 - <<'EOF'
+          import os, re, sys
+
+          text = open("QUICKSTART.md", encoding="utf-8").read()
+
+          def section(heading):
+              match = re.search(r"^## " + re.escape(heading) + r".*?(?=^## |\Z)", text, re.M | re.S)
+              if not match:
+                  sys.exit(f"QUICKSTART.md: section '## {heading}' not found")
+              return match.group(0)
+
+          def block(body, lang):
+              match = re.search(r"^```" + lang + r"\n(.*?)^```", body, re.M | re.S)
+              if not match:
+                  sys.exit(f"QUICKSTART.md: no ```{lang} block")
+              return match.group(1)
+
+          node, python = section("Node.js"), section("Python")
+          npm = re.search(r"npm install @agentdid/sdk@(\S+)", block(node, "bash"))
+          pip = re.search(r"pip install agent-did-sdk==(\S+)", block(python, "bash"))
+          if not npm or not pip:
+              sys.exit("QUICKSTART.md: install command not found")
+
+          open("quickstart/quickstart.js", "w", encoding="utf-8").write(block(node, "js"))
+          open("quickstart/quickstart.py", "w", encoding="utf-8").write(block(python, "python"))
+          npm_version = os.environ["NPM_INPUT"] or npm.group(1)
+          pypi_version = os.environ["PYPI_INPUT"] or pip.group(1)
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"npm_version={npm_version}\npypi_version={pypi_version}\n")
+          print(f"npm: @agentdid/sdk@{npm_version}  PyPI: agent-did-sdk=={pypi_version}")
+          EOF
+
+      - name: Upload examples
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: quickstart
+          path: quickstart/
+          retention-days: 7
+
   npm:
     name: npm — ${{ matrix.os }} / Node ${{ matrix.node-version }}
+    needs: quickstart-source
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-latest]
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15, windows-2025]
         node-version: [22, 24]
     defaults:
       run:
         shell: bash
+    env:
+      NPM_VERSION: ${{ needs.quickstart-source.outputs.npm_version }}
     steps:
       - name: Setup Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ matrix.node-version }}
 
+      - name: Download QUICKSTART.md examples
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: quickstart
+          path: smoke
+
       - name: Install packages from npm
+        working-directory: smoke
         run: |
-          mkdir smoke && cd smoke
           npm init -y > /dev/null
           npm install --no-audit --no-fund "@agentdid/sdk@${NPM_VERSION}" "@agentdid/langchain@${NPM_VERSION}"
           node -p "'@agentdid/sdk ' + require('@agentdid/sdk/package.json').version"
           node -p "'@agentdid/langchain ' + require('@agentdid/langchain/package.json').version"
 
-      - name: Run QUICKSTART flow
+      - name: Run the QUICKSTART.md Node.js example as written
         working-directory: smoke
         run: |
-          cat > quickstart.js <<'EOF'
-          const assert = require('node:assert');
-          const { AgentIdentity, InMemoryAgentRegistry, LocalKeySigner } = require('@agentdid/sdk');
+          node --version
+          node quickstart.js | tee output.txt
+          grep -q "did: 'did:webvh:" output.txt
+          grep -q "ok: true" output.txt
 
-          const main = async () => {
-            AgentIdentity.setRegistry(new InMemoryAgentRegistry());
-            const identity = new AgentIdentity({ controllerSigner: LocalKeySigner.generate()[0] });
-            const created = await identity.create({ name: 'quickstart-bot', coreModel: 'gpt-4.1-mini', systemPrompt: 'Sign outbound API requests.' });
-            const request = { method: 'POST', url: 'https://api.example.com/tasks', body: '{"taskId":7}' };
-            const headers = await identity.signHttpRequest({ ...request, agentPrivateKey: created.agentPrivateKey, agentDid: created.document.id, verificationMethodId: created.document.authentication[0] });
-            const ok = await AgentIdentity.verifyHttpRequestSignature({ ...request, headers });
-            assert.ok(created.document.id.startsWith('did:webvh:'), created.document.id);
-            assert.strictEqual(ok, true);
-            const langchain = require('@agentdid/langchain');
-            assert.strictEqual(typeof langchain.createAgentDidIntegration, 'function');
-            console.log({ node: process.version, did: created.document.id, ok });
-          };
-          main().catch((error) => { console.error(error); process.exit(1); });
-          EOF
-          node quickstart.js
+      - name: Load @agentdid/langchain
+        working-directory: smoke
+        run: node -e "const assert = require('node:assert'); assert.strictEqual(typeof require('@agentdid/langchain').createAgentDidIntegration, 'function')"
+
+  pypi-quickstart:
+    name: PyPI quickstart — ${{ matrix.os }} / Python ${{ matrix.python-version }}
+    needs: quickstart-source
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # The platforms sdk-python/README.md lists as supported.
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15, windows-2025]
+        python-version: ["3.10", "3.12", "3.14"]
+        include:
+          - os: ubuntu-24.04
+            python-version: "3.11"
+          - os: ubuntu-24.04
+            python-version: "3.13"
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYPI_VERSION: ${{ needs.quickstart-source.outputs.pypi_version }}
+    steps:
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Download QUICKSTART.md examples
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: quickstart
+          path: smoke
+
+      - name: Install agent-did-sdk from PyPI
+        working-directory: smoke
+        run: |
+          python -m venv .venv
+          if [ "$RUNNER_OS" = "Windows" ]; then py=.venv/Scripts/python.exe; else py=.venv/bin/python; fi
+          echo "PY=$PWD/$py" >> "$GITHUB_ENV"
+          "$py" -m pip install --upgrade pip
+          start=$(date +%s)
+          "$py" -m pip install "agent-did-sdk==${PYPI_VERSION}"
+          echo "Resolved and installed in $(( $(date +%s) - start ))s"
+          "$py" -m pip show agent-did-sdk | grep -E '^Version: '"${PYPI_VERSION}"'$'
+
+      - name: Run the QUICKSTART.md Python example as written
+        working-directory: smoke
+        run: |
+          "$PY" --version
+          "$PY" quickstart.py | tee output.txt
+          grep -q "'did': 'did:webvh:" output.txt
+          grep -q "'ok': True" output.txt
 
   pypi:
     name: PyPI — ${{ matrix.package }} / Python ${{ matrix.python-version }}
+    needs: quickstart-source
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
@@ -100,6 +215,8 @@ jobs:
           # agent-did-mcp needs Python 3.11+ (mcp 2.x)
           - package: agent-did-mcp
             python-version: "3.10"
+    env:
+      PYPI_VERSION: ${{ needs.quickstart-source.outputs.pypi_version }}
     steps:
       - name: Setup Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -121,25 +238,3 @@ jobs:
         env:
           PACKAGE: ${{ matrix.package }}
         run: .venv/bin/python -c "import importlib, os; m = importlib.import_module(os.environ['PACKAGE'].replace('-', '_')); print(m.__name__, len(getattr(m, '__all__', [])))"
-
-      - name: Run QUICKSTART flow
-        if: matrix.package == 'agent-did-sdk'
-        run: |
-          cat > quickstart.py <<'EOF'
-          import asyncio
-          from agent_did_sdk import AgentIdentity, AgentIdentityConfig, CreateAgentParams, InMemoryAgentRegistry, LocalKeySigner, SignHttpRequestParams, VerifyHttpRequestSignatureParams
-
-          async def main() -> None:
-              AgentIdentity.set_registry(InMemoryAgentRegistry())
-              identity = AgentIdentity(AgentIdentityConfig(controller_signer=LocalKeySigner.generate()[0]))
-              created = await identity.create(CreateAgentParams(name="quickstart-bot", core_model="gpt-4.1-mini", system_prompt="Sign outbound API requests."))
-              request = {"method": "POST", "url": "https://api.example.com/tasks", "body": '{"taskId":7}'}
-              headers = await identity.sign_http_request(SignHttpRequestParams(**request, agent_private_key=created.agent_private_key, agent_did=created.document.id, verification_method_id=created.document.authentication[0]))
-              ok = await AgentIdentity.verify_http_request_signature(VerifyHttpRequestSignatureParams(**request, headers=headers))
-              assert created.document.id.startswith("did:webvh:"), created.document.id
-              assert ok is True
-              print({"did": created.document.id, "ok": ok})
-
-          asyncio.run(main())
-          EOF
-          .venv/bin/python quickstart.py
