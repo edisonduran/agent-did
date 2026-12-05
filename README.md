@@ -378,6 +378,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for details on how to pick up roadmap ite
 
 Thanks to everyone who has contributed code, reviews, or design input:
 
+- [@aeoess](https://github.com/aeoess) (Agent Passport System) — co-author of the [A2A identity composition contract](docs/RFC-001-A2A-Identity-Composition-Contract.md): wording for §4.3, §4.4, §6.3 and §6.4, and review of the key-rotation mapping in §4.5 ([PR #286](https://github.com/edisonduran/agent-did/pull/286)); recorded APS Agent Card vectors in `fixtures/aps-agent-card-vectors.json` ([PR #283](https://github.com/edisonduran/agent-did/pull/283))
 - [@Ashish-KumarGupta](https://github.com/Ashish-KumarGupta) — `sdk-python/examples/`: `http_sign_verify_example.py` ([PR #32](https://github.com/edisonduran/agent-did/pull/32)) and `did_wba_http_sign_verify.py` ([PR #37](https://github.com/edisonduran/agent-did/pull/37))
 - [@darklordVirtual](https://github.com/darklordVirtual) — validated the Quickstart on a clean machine (Debian 13, both SDKs from npm and PyPI) for release criterion C-DOC-4 ([#319](https://github.com/edisonduran/agent-did/issues/319#issuecomment-7443868963))
 - [@haroldmalikfrimpong-ops](https://github.com/haroldmalikfrimpong-ops) — design partner and reviewer for the `add_verified_handoff` Microsoft Agent Framework helper (originating thread [`microsoft/agent-framework#4842`](https://github.com/microsoft/agent-framework/issues/4842), [PR #31 review](https://github.com/edisonduran/agent-did/pull/31))
