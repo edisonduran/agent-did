@@ -254,6 +254,45 @@ add('accept-header-names-case-insensitive', '§6.5 item 1', 'Header field names 
   expected: true
 });
 
+// A second signature from another profile on the same request (§6.5, paragraph after the items). The IETF Web
+// Bot Auth WG plans its post-quantum transition as one classical and one ML-DSA-44 signature per request, each under
+// its own label; several verifiers there rejected the whole request because of the signature they could not check.
+// The extra signature here is a Web Bot Auth one (`tag="web-bot-auth"`, `alg="ml-dsa-44"`). Its bytes are
+// deterministic filler of the ML-DSA-44 signature length (2420 bytes), not a real signature: an Agent-DID verifier
+// never verifies it, so it must accept the request on the valid Agent-DID signature alone, whatever the order.
+const ML_DSA_44_SIGNATURE_LENGTH = 2420;
+function fillerBytes(label, length) {
+  const blocks = [];
+  for (let i = 0; blocks.length * 32 < length; i++) {
+    blocks.push(crypto.createHash('sha256').update(`${label}:${i}`).digest());
+  }
+  return Buffer.concat(blocks).subarray(0, length);
+}
+function withForeignMlDsaSignature(built, { first }) {
+  const label = 'sig2';
+  const keyid = fillerBytes('web-bot-auth-keyid', 32).toString('base64url');
+  const input = `${label}=("@authority" "signature-agent";key="${label}");created=${CREATED};expires=${EXPIRES};nonce="${NONCE}";keyid="${keyid}";alg="ml-dsa-44";tag="web-bot-auth"`;
+  const signature = `${label}=:${fillerBytes('web-bot-auth-ml-dsa-44', ML_DSA_44_SIGNATURE_LENGTH).toString('base64')}:`;
+  const join = (own, foreign) => (first ? `${foreign}, ${own}` : `${own}, ${foreign}`);
+  return {
+    headers: {
+      ...built.headers,
+      'Signature': join(built.headers['Signature'], signature),
+      'Signature-Input': join(built.headers['Signature-Input'], input),
+      'Signature-Agent': `${label}="https://signer.example/.well-known/http-message-signatures-directory"`
+    },
+    signatureBase: built.signatureBase
+  };
+}
+add('accept-additional-ml-dsa-signature', '§6.5 (other profiles)', 'A valid Agent-DID signature `sig1`, followed by a Web Bot Auth signature `sig2` with `alg="ml-dsa-44"` that the verifier does not check (filler bytes of the ML-DSA-44 signature length). The request is accepted on `sig1`.', {
+  build: withForeignMlDsaSignature(buildHeaders({}), { first: false }),
+  expected: true
+});
+add('accept-additional-ml-dsa-signature-first', '§6.5 (other profiles)', 'The same two signatures with the Web Bot Auth `sig2` listed first in `Signature` and `Signature-Input`. The order does not matter: the request is accepted on `sig1`.', {
+  build: withForeignMlDsaSignature(buildHeaders({}), { first: true }),
+  expected: true
+});
+
 // Missing headers
 add('reject-missing-signature', '§6.5 item 5', 'No `Signature` header.', { headersTransform: dropHeader('Signature'), expected: false });
 add('reject-missing-signature-input', '§6.5 item 5', 'No `Signature-Input` header.', { headersTransform: dropHeader('Signature-Input'), expected: false });
