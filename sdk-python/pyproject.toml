@@ -52,7 +52,7 @@ dev = [
   "ruff>=0.4",
   "mypy>=1.10",
   # Independent RFC 9421 implementation, used only to cross-check HTTP signatures in tests.
-  "http-message-signatures==3.0.0",
+  "http-message-signatures==3.1.0",
   "requests>=2.31",
   # Independent JOSE implementation, used only to cross-check OAuth client assertions (RFC-001 §6.8) in tests.
   "PyJWT[crypto]==2.15.1",
