@@ -138,15 +138,15 @@ function signatureParams({ components, created, expires, nonce, keyid, alg, tag 
  * Builds a request's headers. `signedRequest` is what the signer saw; the vector's `request`
  * can differ from it (the "request differs" vectors).
  */
-function buildHeaders({ signedRequest = REQUEST, agent = DID, seed = KEY1_SEED, headers = {}, params = {}, signOverride }) {
+function buildHeaders({ signedRequest = REQUEST, agent = DID, seed = KEY1_SEED, headers = {}, params = {}, signOverride, label = 'sig1' }) {
   const allHeaders = {
-    'Agent-DID': `sig1="${agent}"`,
+    'Agent-DID': `${label}="${agent}"`,
     'Date': DATE,
     'Content-Digest': contentDigest(signedRequest.body),
     ...headers
   };
   const p = {
-    components: FULL_COMPONENTS,
+    components: label === 'sig1' ? FULL_COMPONENTS : [...FULL_COMPONENTS.slice(0, -1), { name: 'agent-did', key: label }],
     created: CREATED,
     expires: EXPIRES,
     nonce: NONCE,
@@ -162,8 +162,8 @@ function buildHeaders({ signedRequest = REQUEST, agent = DID, seed = KEY1_SEED, 
   const signature = signOverride ? signOverride(base) : sign(base, seed);
   return {
     headers: {
-      'Signature': `sig1=:${signature.toString('base64')}:`,
-      'Signature-Input': `sig1=${sp}`,
+      'Signature': `${label}=:${signature.toString('base64')}:`,
+      'Signature-Input': `${label}=${sp}`,
       ...allHeaders
     },
     signatureBase: base
@@ -291,6 +291,46 @@ add('accept-additional-ml-dsa-signature', '§6.5 (other profiles)', 'A valid Age
 add('accept-additional-ml-dsa-signature-first', '§6.5 (other profiles)', 'The same two signatures with the Web Bot Auth `sig2` listed first in `Signature` and `Signature-Input`. The order does not matter: the request is accepted on `sig1`.', {
   build: withForeignMlDsaSignature(buildHeaders({}), { first: true }),
   expected: true
+});
+
+// Several Agent-DID signatures on one request (§6.5, paragraph after the items; reasons: Anti-Replay guide,
+// "Verifying"). Any label that carries a valid Agent-DID signature accepts the request; when none does, the reason is
+// the one of the first label with `tag="agent-did"`. Each label has its own nonce and a single cause of failure, so
+// the verdict and the reason do not depend on the order of the checks. A failing signature is a real Ed25519
+// signature by key-1 over the same base with another nonce. Proposed by an independent reader in #331.
+const labelNonce = (name) => crypto.createHash('sha256').update(`agent-did-label-nonce:${name}`).digest('hex').slice(0, 32);
+function failingSignature(nonce) {
+  return (base) => sign(base.replace(`nonce="${nonce}"`, `nonce="${labelNonce('other')}"`), KEY1_SEED);
+}
+function agentDidLabel(label, nonceName, { fails = false, params = {} } = {}) {
+  const nonce = labelNonce(nonceName);
+  return buildHeaders({ label, params: { nonce, ...params }, ...(fails ? { signOverride: failingSignature(nonce) } : {}) });
+}
+function withTwoAgentDidLabels(sig1, sig2) {
+  return {
+    headers: {
+      ...sig1.headers,
+      'Agent-DID': `${sig1.headers['Agent-DID']}, ${sig2.headers['Agent-DID']}`,
+      'Signature': `${sig1.headers['Signature']}, ${sig2.headers['Signature']}`,
+      'Signature-Input': `${sig1.headers['Signature-Input']}, ${sig2.headers['Signature-Input']}`
+    },
+    signatureBase: sig2.signatureBase
+  };
+}
+add('accept-second-agent-did-label-valid', '§6.5 (several signatures)', 'Two Agent-DID signatures: `sig1` is well formed but does not verify, `sig2` is valid. Any label that carries a valid Agent-DID signature accepts the request, not only the first one.', {
+  build: withTwoAgentDidLabels(agentDidLabel('sig1', 'sig1-fails', { fails: true }), agentDidLabel('sig2', 'sig2-valid')),
+  expected: true
+});
+add('reject-two-agent-did-labels-first-reason', '§6.5 (several signatures)', 'Two Agent-DID signatures and both fail: `sig1` is expired (`created` = clock - 290, `expires` = clock - 10) and `sig2` does not verify. The reason is the one of the first Agent-DID label.', {
+  build: withTwoAgentDidLabels(
+    agentDidLabel('sig1', 'sig1-expired', { params: { created: NOW - 290, expires: NOW - 10 } }),
+    agentDidLabel('sig2', 'sig2-fails', { fails: true })
+  ),
+  expected: false
+});
+add('reject-additional-ml-dsa-signature-first-agent-did-invalid', '§6.5 (several signatures)', 'As `accept-additional-ml-dsa-signature-first`, but the Agent-DID signature `sig1` does not verify. The Web Bot Auth label comes first and is not an Agent-DID signature, so the reason is the one of `sig1`, not `tag_mismatch`.', {
+  build: withForeignMlDsaSignature(agentDidLabel('sig1', 'sig1-after-web-bot-auth', { fails: true }), { first: true }),
+  expected: false
 });
 
 // Missing headers
@@ -633,7 +673,9 @@ const REASONS = {
   'reject-method-differs': 'signature_invalid',
   'reject-authority-differs': 'signature_invalid',
   'reject-path-differs': 'signature_invalid',
-  'reject-query-differs': 'signature_invalid'
+  'reject-query-differs': 'signature_invalid',
+  'reject-two-agent-did-labels-first-reason': 'expired',
+  'reject-additional-ml-dsa-signature-first-agent-did-invalid': 'signature_invalid'
 };
 for (const component of FULL_COMPONENTS) {
   REASONS[`reject-component-dropped-${componentName(component).replace('@', '')}`] = 'components_missing';

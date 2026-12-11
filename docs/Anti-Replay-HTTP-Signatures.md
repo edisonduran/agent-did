@@ -100,7 +100,7 @@ if (!result.ok) {
 | `signature_invalid` | the signature does not verify, or the key is no longer active |
 | `nonce_replayed` | the `(keyid, nonce)` pair was already seen |
 
-When a request carries several signatures, the reason is the one of the first signature with `tag="agent-did"`. The reasons are part of the shared vectors (`fixtures/http-verification-vectors.json`), so both SDKs report the same reason for the same request. Do not return the reason to the caller of your API: it tells an attacker which rule to work around. Log it.
+When a request carries several signatures, any label with `tag="agent-did"` that passes every check accepts it, whatever its position (RFC-001 §6.5). When none does, the reason is the one of the first signature with `tag="agent-did"`. The reasons are part of the shared vectors (`fixtures/http-verification-vectors.json`), so both SDKs report the same reason for the same request. Do not return the reason to the caller of your API: it tells an attacker which rule to work around. Log it.
 
 ## Replay protection: `NonceStore`
 
