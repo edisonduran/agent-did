@@ -128,6 +128,19 @@ Observabilidad:
 
 Ejemplo end-to-end: [`examples/agent_did_microsoft_agent_framework_verified_handoff_example.py`](examples/agent_did_microsoft_agent_framework_verified_handoff_example.py).
 
+### Limitation: resuming from a checkpoint
+
+The verification happens when the verifier executor runs. Microsoft Agent Framework offers no hook on edge delivery or on resume, so nothing checks the handoff again when a workflow resumes from a checkpoint saved after the verifier ran. Such a checkpoint holds the verifier's output, the payload without its signature, waiting for the target executor.
+
+First observed with `agent-framework` 1.0.1 and checked again with 1.27.0, with `action_class="irreversible"` and `InMemoryCheckpointStorage`: after a run in which the verifier accepted the handoff, the source DID was revoked. A fresh run was then blocked (`failing_gates=["key_lifecycle"]`), and resuming from a checkpoint saved before the verifier ran was blocked too, because the verifier runs again. Resuming from the checkpoint saved after the verifier ran delivered the payload to the target executor, with no `handoff_verified` or `handoff_blocked` event.
+
+If a workflow with verified handoffs uses checkpoints, and especially for `irreversible` actions:
+
+- Do not resume from a checkpoint saved after a verifier ran. Resume from an earlier checkpoint, so the verifier runs again, or start a new run.
+- When an agent's DID is revoked or its key rotated, discard that workflow's checkpoints saved after a verifier ran.
+
+The framework-side fix (an invocation point on delivery and on resume) is discussed in [microsoft/agent-framework#4842](https://github.com/microsoft/agent-framework/issues/4842).
+
 ### Credito de diseno
 
 El diseno de esta API surgio de una conversacion publica con [@haroldmalikfrimpong-ops](https://github.com/haroldmalikfrimpong-ops) en `microsoft/agent-framework#4842`. Hilos de referencia:
