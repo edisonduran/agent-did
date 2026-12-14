@@ -123,7 +123,7 @@ The project is past the specification-only phase: it includes a functional imple
 - **`rc.2 -> rc.3` migration**: [sdk/MIGRATION-1.0-rc.2-to-rc.3.md](sdk/MIGRATION-1.0-rc.2-to-rc.3.md), [sdk-python/MIGRATION-1.0-rc.2-to-rc.3.md](sdk-python/MIGRATION-1.0-rc.2-to-rc.3.md)
 - **`rc.3 -> rc.4` migration**: [sdk/MIGRATION-1.0-rc.3-to-rc.4.md](sdk/MIGRATION-1.0-rc.3-to-rc.4.md), [sdk-python/MIGRATION-1.0-rc.3-to-rc.4.md](sdk-python/MIGRATION-1.0-rc.3-to-rc.4.md)
 - **Release-train evidence**: [docs/RELEASE-1.0-CRITERIA.md](docs/RELEASE-1.0-CRITERIA.md), [docs/RELEASE-1.0-COMPATIBILITY-MATRIX.md](docs/RELEASE-1.0-COMPATIBILITY-MATRIX.md), [docs/RELEASE-1.0-INTEGRATION-EVIDENCE.md](docs/RELEASE-1.0-INTEGRATION-EVIDENCE.md)
-- **Current RC work**: validate public-registry clean-install smokes against the published `1.0.0-rc.5` packages, switch the demo to the RC, and open the focused feedback window; the 30-day green-window gate applies only to final `v1.0.0`
+- **Current RC work**: the clean-install smokes, the demo and the feedback window on `1.0.0-rc.5` are done, and the 30-day green window on `main` closed on 2026-12-14; what remains for `v1.0.0` is the tag itself, with its changelog entry, release note and README update (see the [release criteria](docs/RELEASE-1.0-CRITERIA.md))
 - **Start here**: [QUICKSTART.md](QUICKSTART.md), [SECURITY.md](SECURITY.md), [docs/INDEX.md](docs/INDEX.md), [docs/DEPRECATION-POLICY.md](docs/DEPRECATION-POLICY.md)
 
 ## Build In Public
@@ -139,7 +139,7 @@ Agent-DID is an open project being finalized in public for the `1.0.0-rc.5` rele
 
 If you want to help shape the next stage, the highest-leverage open areas today are:
 
-- **v1.0 RC validation and stable hardening**: validate the published `1.0.0-rc.5`, then continue accumulating the 30-day green evidence required for final `v1.0.0`
+- **v1.0 RC validation**: try the published `1.0.0-rc.5` and report anything that should block the final `v1.0.0` tag
 - **F2-03** production resolver hardening beyond the shipped source-adapter baseline
 - **F2-07** formal whitepaper publication
 - **F2-08** Azure AI Agent Service integration
