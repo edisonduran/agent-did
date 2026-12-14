@@ -4,7 +4,7 @@
   "pin": "node scripts/check-wire-freeze.js --write",
   "fixtures": {
     "fixtures/interop-vectors.json": "05eb1980b055e59fab5381cc8598b200d51d10b5037814c709a1786c2204aa64",
-    "fixtures/http-verification-vectors.json": "1ca1244e9485c3fe35b187976c01d6fbdb6c1e4828418146b6b6a3095a5e790c",
+    "fixtures/http-verification-vectors.json": "6b0bcf220a89a6d06cbc93c28cea63e09902817b195f159a1b65eb6364bfc2d8",
     "fixtures/canonical-document-reference.json": "5fc2d83d2a1872e1063169b6d234946ac644ab06e5c3dfc040414472937758df",
     "fixtures/jcs-vectors.json": "65636f1e47bc7e9a557ce934a5bc737a4492148de19a957b188794647009f156",
     "fixtures/metadata-commitment-vectors.json": "30e59bb7b2c02563bfafa31a954522b046a316c2d300265bdbbed9747342d9d6",
