@@ -2,13 +2,13 @@
 
 ## Document Status
 
-- **Status:** Release candidate (normative text for the `1.0.0` release contract)
-- **Version:** 1.0-rc.5
-- **Date:** 2026-11-15
+- **Status:** Stable (normative text of the `1.0.0` release)
+- **Version:** 1.0
+- **Date:** 2026-12-19
 - **Scope:** This RFC is the canonical core specification for Agent-DID as an application pattern on top of `did:webvh`, including the data model, composition semantics, runtime authentication profile, verification algorithms, and the test vectors implementations are checked against. It defines no programming interface: the API of the reference SDKs is described in the non-normative [SDK API Guide](SDK-API-Guide.md).
 - **Feedback:** Use the RFC feedback issue template or GitHub Discussions for errata, clarifications, and post-`1.0` proposals. Report vulnerabilities privately through [SECURITY.md](../SECURITY.md).
 
-This revision (1.0-rc.5) supersedes `0.3-pivot-pattern-on-webvh`. It pins the external specifications Agent-DID builds on (§2.1), defines lifecycle authorization (§6.6), and requires that `did:webvh` logs be verifiable by any conforming resolver (§6.1). It is the text the `1.0.0` release will be held to; changes after `1.0.0` follow §11.2. The status does **not** imply W3C, DIF, IETF, or any other external standards-body approval of Agent-DID.
+This revision (1.0) supersedes `1.0-rc.5` and, through it, `0.3-pivot-pattern-on-webvh`. It pins the external specifications Agent-DID builds on (§2.1), defines lifecycle authorization (§6.6), and requires that `did:webvh` logs be verifiable by any conforming resolver (§6.1). It is the text the `1.0.0` release is held to; changes after `1.0.0` follow §11.2. The status does **not** imply W3C, DIF, IETF, or any other external standards-body approval of Agent-DID.
 
 The key words "MUST", "MUST NOT", "REQUIRED", "SHOULD", "SHOULD NOT", "RECOMMENDED" and "MAY" are to be interpreted as described in BCP 14 ([RFC 2119] and [RFC 8174]) when, and only when, they appear in all capitals.
 

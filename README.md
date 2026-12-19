@@ -16,7 +16,7 @@
 [![CI — Microsoft Agent Framework](https://github.com/edisonduran/agent-did/actions/workflows/ci-microsoft-agent-framework.yml/badge.svg)](https://github.com/edisonduran/agent-did/actions/workflows/ci-microsoft-agent-framework.yml)
 [![CI — Google A2A](https://github.com/edisonduran/agent-did/actions/workflows/ci-a2a.yml/badge.svg)](https://github.com/edisonduran/agent-did/actions/workflows/ci-a2a.yml)
 [![CI — MCP](https://github.com/edisonduran/agent-did/actions/workflows/ci-mcp.yml/badge.svg)](https://github.com/edisonduran/agent-did/actions/workflows/ci-mcp.yml)
-[![Release Candidate](https://img.shields.io/badge/status-1.0.0--rc.5-yellow)](docs/RELEASE-1.0-CRITERIA.md)
+[![Stable 1.0](https://img.shields.io/badge/status-1.0.0-brightgreen)](docs/RELEASE-1.0-CRITERIA.md)
 [![External conformance](https://img.shields.io/badge/external%20conformance-see%20matrix-informational)](docs/External-Conformance-Matrix.md)
 [![Contributions Welcome](https://img.shields.io/badge/contributions-welcome-brightgreen.svg)](CONTRIBUTING.md)
 [![Feedback Wanted](https://img.shields.io/badge/feedback-wanted-lightgrey)](https://github.com/edisonduran/agent-did/discussions)
@@ -109,7 +109,7 @@ Documentation governance for live project status and canonical sources of truth 
 
 The project is past the specification-only phase: it includes a functional implementation and a validation pipeline.
 
-- **RFC-001** is now **Stable** in-repo as the frozen `1.0` contract for the `1.0.0-rc.5` release train: [docs/RFC-001-Agent-DID-Specification.md](docs/RFC-001-Agent-DID-Specification.md)
+- **RFC-001** is now **Stable** in-repo as the frozen `1.0` contract for the `1.0.0` release train: [docs/RFC-001-Agent-DID-Specification.md](docs/RFC-001-Agent-DID-Specification.md)
 - **Compliance checklist**: [docs/RFC-001-Compliance-Checklist.md](docs/RFC-001-Compliance-Checklist.md)
 - **External conformance matrix**: [docs/External-Conformance-Matrix.md](docs/External-Conformance-Matrix.md) (what is proven against did:webvh, RFC 9421, RFC 8785 and others, and what is not yet)
 - **Current result**: see the [External Conformance Matrix](docs/External-Conformance-Matrix.md) for what is proven against did:webvh, RFC 9421, RFC 8785, RFC 9530 and RFC 8941 (PASS, scoped or not covered). The checklist's MUST `11/11` and SHOULD `5/5` measure the SDKs against our own RFC-001 and are not external evidence
@@ -128,7 +128,7 @@ The project is past the specification-only phase: it includes a functional imple
 
 ## Build In Public
 
-Agent-DID is an open project being finalized in public for the `1.0.0-rc.5` release train.
+Agent-DID is an open project developed in public; the current release train is `1.0.0`.
 
 - The core RFC lifecycle is implemented, covered by conformance checks, and frozen in-repo as the current Stable release contract.
 - The co-versioned `1.0.0-rc.5` prerelease is published on npm and PyPI across the shipped SDK and integration packages.

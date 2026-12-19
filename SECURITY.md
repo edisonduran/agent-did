@@ -1,6 +1,6 @@
 # Security Policy
 
-> **Project status: Public Review (pre-1.0).** Agent-DID is an open standard and reference implementation under active community review. APIs and on-wire formats may evolve. Treat all security findings as high-priority signal: this is the moment to harden the protocol before broad production adoption.
+> **Project status: `1.0` (stable).** Agent-DID is an open standard and reference implementation. From `1.0.0`, the wire format and the public SDK APIs change only under the SemVer rules in [`docs/DEPRECATION-POLICY.md`](docs/DEPRECATION-POLICY.md). Treat all security findings as high-priority signal.
 
 This policy describes **how to report security vulnerabilities**, **what we consider in scope**, and **how the project actually thinks about security** — including known limitations, threat model assumptions, and the layered defenses that exist today.
 
@@ -57,16 +57,16 @@ We follow a **coordinated disclosure** model with a **fix coordinated to severit
 
 ## 2. Supported Versions
 
-Until Agent-DID reaches v1.0, security fixes are applied to the **latest published release candidate** of each package. We do not yet maintain LTS branches.
+Security fixes are applied to the **latest `1.0.x` release** of each package. We do not maintain LTS branches. Until `1.0.0` is on npm and PyPI, the latest release candidate (`1.0.0-rc.5`) stays supported.
 
 | Package | Channel | Currently supported |
 |---|---|---|
-| `@agentdid/sdk`, `@agentdid/langchain` | npm | latest published (`1.0.0-rc.5` line) |
-| `agent-did-sdk` and the Python integrations | PyPI | latest published (`1.0.0rc5` line) |
+| `@agentdid/sdk`, `@agentdid/langchain` | npm | supported (`1.0.x` line), latest patch |
+| `agent-did-sdk` and the Python integrations | PyPI | supported (`1.0.x` line), latest patch |
 | Deferred EVM profile (`AgentRegistry` contract, `@agentdid/evm`, `agent-did-evm`) | repo `edisonduran/agent-did-evm` | `main` branch (optional profile only; no public testnet or mainnet deployment claimed). Report through this policy |
 | Framework integrations | repo `integrations/*/` | `main` branch |
 
-The `0.x` releases (`@agentdid/sdk` 0.2.0, `agent-did-sdk` 0.1.0) predate the 1.0 profile and are not supported: their DIDs and HTTP signatures do not interoperate with the release candidates (see the migration guides). Older release candidates are not supported either; upgrade to the latest one. Backports may be made at maintainer discretion. The deprecation and breaking-change policy is documented in [`docs/DEPRECATION-POLICY.md`](docs/DEPRECATION-POLICY.md).
+The `0.x` releases (`@agentdid/sdk` 0.2.0, `agent-did-sdk` 0.1.0) predate the 1.0 profile and are not supported: their DIDs and HTTP signatures do not interoperate with `1.0` (see the migration guides). The `1.0.0` release candidates are not supported either once `1.0.0` is published; upgrade to the latest `1.0.x`. Backports may be made at maintainer discretion. The deprecation and breaking-change policy is documented in [`docs/DEPRECATION-POLICY.md`](docs/DEPRECATION-POLICY.md).
 
 ---
 
@@ -133,9 +133,9 @@ The conformance suite (`npm run conformance:rfc001`) and the smoke drills (`npm 
 
 ---
 
-## 5. Known Limitations During Public Review
+## 5. Known Limitations
 
-These are publicly acknowledged limitations in the current Public Review baseline. Reports about them are welcome but expected — they are documented work, not undisclosed risk:
+These are publicly acknowledged limitations of the current `1.0` baseline. Reports about them are welcome but expected — they are documented work, not undisclosed risk:
 
 - **No formal external audit yet.** Roadmap item F3-04 (formal contract audit for mainnet deployment) is planned. The repository runs automated audit tools in CI but has not been reviewed by an independent firm.
 - **Resolver persistence is not bundled by default.** The universal resolver core is shipped, but F2-03 tracks operator-grade persistent backend hardening and optional additional transports such as Arweave. Operators running their own resolver should harden persistence and access control.

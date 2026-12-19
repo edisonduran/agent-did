@@ -20,9 +20,9 @@ The [RFC-001 Specification](docs/RFC-001-Agent-DID-Specification.md) is the corn
 
 Open an Issue tagged `[RFC]` to start a discussion.
 
-### Public Review v1 - Open RFC Areas
+### Open RFC Areas (post-1.0)
 
-During the current Public Review window, maintainers are explicitly seeking feedback on the following areas:
+RFC-001 is Stable at `1.0`. Maintainers are seeking feedback on the following areas for post-`1.0` proposals; a change that breaks the wire or the public API waits for a new major version ([docs/DEPRECATION-POLICY.md](docs/DEPRECATION-POLICY.md)):
 
 - The semantics and granularity of `agentMetadata.capabilities`, including whether the field should stay purely declarative or grow a stronger authorization profile.
 - How `coreModelHash` and `systemPromptHash` should represent fine-tuned models, prompt templates, composite agents, and runtime composition without losing interoperability.
@@ -86,9 +86,9 @@ If you want to contribute quickly, these are the most valuable open areas right 
 
 If you want to take ownership of one of these, open an issue titled `Proposal: F#-## - <description>` with scope, validation plan, and affected docs.
 
-## Public Review Triage Target
+## Triage Target
 
-During the two weeks immediately following a Public Review announcement, maintainers aim to acknowledge new issues and discussions within 48 hours.
+During the two weeks immediately following a release announcement, maintainers aim to acknowledge new issues and discussions within 48 hours.
 
 This is a best-effort target for community responsiveness, not a contractual SLA.
 

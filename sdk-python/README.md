@@ -6,9 +6,9 @@ Functional parity with the TypeScript SDK (`@agentdid/sdk`), with a dedicated Py
 
 Formal parity tracking is documented in `../docs/F2-01-TS-Python-Parity-Matrix.md`.
 
-> **Release-candidate note:** The repository is frozen for the `1.0.0-rc.5` release train and RFC-001 is now treated as Stable text. Final `v1.0.0` publication still depends on the remaining gates in [../docs/RELEASE-1.0-CRITERIA.md](../docs/RELEASE-1.0-CRITERIA.md).
+> **Release note:** This is the `1.0.0` release train: RFC-001 is Stable and the wire is frozen; after `1.0.0`, changes follow SemVer ([../docs/DEPRECATION-POLICY.md](../docs/DEPRECATION-POLICY.md)). Release evidence: [../docs/RELEASE-1.0-CRITERIA.md](../docs/RELEASE-1.0-CRITERIA.md).
 >
-> **Moving from `0.x`?** See [MIGRATION-0.x-to-1.0.md](MIGRATION-0.x-to-1.0.md). Coming from `1.0.0rc3`? The breaking changes in `1.0.0rc5` are listed in [MIGRATION-1.0-rc.3-to-rc.5.md](MIGRATION-1.0-rc.3-to-rc.5.md); from `1.0.0rc2`, see [MIGRATION-1.0-rc.2-to-rc.3.md](MIGRATION-1.0-rc.2-to-rc.3.md) first.
+> **Moving from `0.x`?** See [MIGRATION-0.x-to-1.0.md](MIGRATION-0.x-to-1.0.md). Coming from `1.0.0rc5`? The breaking changes in `1.0.0` are listed in [MIGRATION-1.0-rc.5-to-1.0.md](MIGRATION-1.0-rc.5-to-1.0.md). From an earlier release candidate, apply the guides in order: [rc.2 to rc.3](MIGRATION-1.0-rc.2-to-rc.3.md), [rc.3 to rc.4](MIGRATION-1.0-rc.3-to-rc.4.md), [rc.4 to rc.5](MIGRATION-1.0-rc.4-to-rc.5.md).
 
 Pythonic surface conventions apply:
 
