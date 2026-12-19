@@ -73,7 +73,7 @@ Promotion rules for this release train:
 
 Current recommendation for the normalized `v1.0.0` branch state:
 
-- The first prerelease was **`1.0.0-rc.1`** (the current one is `1.0.0-rc.5`), not `1.0.0-beta.1`, because Sprint 1 hardening, migration guides, integration evidence, and API-freeze work are already in place.
+- The first prerelease was **`1.0.0-rc.1`** (the last one was `1.0.0-rc.5`, before `1.0.0`), not `1.0.0-beta.1`, because Sprint 1 hardening, migration guides, integration evidence, and API-freeze work are already in place.
 - A beta should only be introduced if maintainers deliberately reopen contract-shaping work before the first prerelease is cut.
 
 ---
@@ -141,12 +141,12 @@ If future user demand creates a concrete EVM/on-chain need, the project will eva
 
 ### 2.8 Documentation
 
-- [ ] **C-DOC-1** — Root `CHANGELOG.md` with per-package section and `1.0.0` entry. _Open: only the `1.0.0` entry, written with the tag. The root changelog is the only one (no package ships its own); it lists the packages, and every entry since `1.0.0-rc.1` opens with a **Packages** section, which [SDK-Release-Checklist.md](SDK-Release-Checklist.md) requires for each release._
+- [x] **C-DOC-1** — Root `CHANGELOG.md` with per-package section and `1.0.0` entry. _Evidence: the `[1.0.0]` entry opens with a **Packages** section, as every entry since `1.0.0-rc.1`, which [SDK-Release-Checklist.md](SDK-Release-Checklist.md) requires for each release. The root changelog is the only one (no package ships its own); it lists the packages._
 - [x] **C-DOC-2** — `MIGRATION-0.x-to-1.0.md` per SDK.
 - [x] **C-DOC-3** — `DEPRECATION-POLICY.md` updated with strict SemVer post-1.0.
 - [x] **C-DOC-4** — Quickstart validated by ≥1 external contributor on a clean machine. _Evidence: darklordVirtual ran both Quickstart examples on 2026-12-05 on Debian GNU/Linux 13 (x86-64), in a fresh Python virtual environment and an empty npm directory, with the SDKs installed from the public registries (`agent-did-sdk==1.0.0rc5` on Python 3.12.16, `@agentdid/sdk@1.0.0-rc.5` on Node.js 24.22.3). Both returned `ok: true` without code changes ([#319](https://github.com/edisonduran/agent-did/issues/319#issuecomment-7443868963)). The only issue was proxy settings in the reporter's own shell, not the Quickstart._
 - [x] **C-DOC-5** — `docs/INDEX.md` with a **"Releases"** section pointing to CHANGELOG and compatibility matrix.
-- [ ] **C-DOC-6** — README no longer carries the *"Public Review v1"* phrasing (replaced with *"Stable 1.0"*) — only at the moment of the final tag.
+- [x] **C-DOC-6** — README no longer carries the *"Public Review v1"* phrasing (replaced with *"Stable 1.0"*) — only at the moment of the final tag. _Evidence: the README badge reads "Stable 1.0" (`status-1.0.0`) and no live README or `SECURITY.md` calls the project Public Review; ticked in the release PR merged right before the `v1.0.0` tag._
 
 ### 2.9 Demo and Anchor Adopter
 
@@ -160,7 +160,7 @@ If future user demand creates a concrete EVM/on-chain need, the project will eva
 - [x] **C-REL-2** — Public feedback window of **≥1 week** on the RC, announced on GitHub Discussions. _Evidence: the window on `1.0.0-rc.5` ran for two weeks, from 2026-11-23 to 2026-12-07, in [Discussion #309](https://github.com/edisonduran/agent-did/discussions/309) (Announcements). It also covered two outside threads: [decentralized-identity/didwebvh#315](https://github.com/decentralized-identity/didwebvh/issues/315) and the IETF Web Bot Auth list. The [triage at close](https://github.com/edisonduran/agent-did/discussions/309#discussioncomment-20224466) found no release-blocking defect and no wire change. The did:webvh answers led to [#313](https://github.com/edisonduran/agent-did/pull/313) and [#314](https://github.com/edisonduran/agent-did/pull/314)._
 - [ ] **C-REL-3** — `v1.0.0` tag only after every criterion above is met.
 - [ ] **C-REL-4** — Release note and README status update coordinated with the tag. Broad public announcement is optional and should follow the visibility gates in `docs/archive/Estrategia-Divulgacion-2-Semanas-Agent-DID.md`.
-- [ ] **C-REL-5** — Wire freeze held from `1.0.0-rc.5` to `v1.0.0`: signed and hashed bytes unchanged. _Evidence to collect:_ `fixtures/wire-freeze.json` (pinned at the `rc.5` cut) matches at the `v1.0.0` tag, `CI — Wire Freeze` green; rules in [DEPRECATION-POLICY.md](DEPRECATION-POLICY.md).
+- [x] **C-REL-5** — Wire freeze held from `1.0.0-rc.5` to `v1.0.0`: signed and hashed bytes unchanged. _Evidence: between tag `v1.0.0-rc.5` and the release commit, the only fixture changes are additions to `fixtures/http-verification-vectors.json` (84 → 101 vectors, PRs #306, #307, #325 and #332) and its digest in `fixtures/wire-freeze.json`; the 84 rc.5 vectors are byte for byte the same and the other ten pinned fixtures did not change. `node scripts/check-wire-freeze.js` passes (11 fixtures) and `CI — Wire Freeze` is green on `main`. No SDK change touches a signature base, the canonicalization, the did:webvh log format or hash URIs ([CHANGELOG.md](../CHANGELOG.md) `1.0.0`). Rules in [DEPRECATION-POLICY.md](DEPRECATION-POLICY.md)._
 
 ### 2.11 Roadmap Consistency
 
@@ -187,6 +187,8 @@ If future user demand creates a concrete EVM/on-chain need, the project will eva
 > Release candidate (2026-11-04): tag `v1.0.0-rc.4` (`a4fbe778`) publishes `1.0.0-rc.4` / `1.0.0rc4` for the eight core packages. It changes the SDK API (Ed25519 `AgentSigner` controller, `AgentDidClient`, EVM adapter moved to the optional `@agentdid/evm`) but not the wire format, so rc.3 and rc.4 interoperate; see the rc.3 → rc.4 migration guides. `registry-install-smoke.yml` is green against `1.0.0-rc.4` / `1.0.0rc4` on every npm and PyPI combination ([run 41775433323](https://github.com/edisonduran/agent-did/actions/runs/41775433323)), so `C-QA-9` stays closed. The first run (41775231212) failed because the workflow's inline quickstart still used the removed `ethers` signer API; the workflow was fixed, not the SDK.
 
 > Release candidate (2026-11-16): tag `v1.0.0-rc.5` (`76b4f736`) publishes `1.0.0-rc.5` / `1.0.0rc5` for the eight core packages and the new `agent-did-mcp` ([publish run 43951258789](https://github.com/edisonduran/agent-did/actions/runs/43951258789)). It is a breaking RC (payload signature prefix, controller binding, Multikey documents, the `Agent-DID` request header, A2A 1.0 cards; see the rc.4 → rc.5 migration guides) and freezes the wire until `v1.0.0` ([DEPRECATION-POLICY.md](DEPRECATION-POLICY.md)). It fixes [GHSA-jrfh-2gph-x8hf](https://github.com/edisonduran/agent-did/security/advisories/GHSA-jrfh-2gph-x8hf), [GHSA-mw8q-f77r-qhrr](https://github.com/edisonduran/agent-did/security/advisories/GHSA-mw8q-f77r-qhrr) and [GHSA-54mg-ghhc-7r3j](https://github.com/edisonduran/agent-did/security/advisories/GHSA-54mg-ghhc-7r3j); earlier npm releases are deprecated. `registry-install-smoke.yml` is green against `1.0.0-rc.5` / `1.0.0rc5` on every npm and PyPI combination, `agent-did-mcp` included ([run 43952980346](https://github.com/edisonduran/agent-did/actions/runs/43952980346)), so `C-QA-9` stays closed. The first run (43952571853) failed because the workflow's inline quickstarts did not pass the `verificationMethodId` that rc.5 requires; the workflow was fixed, not the packages.
+
+> Release prep (2026-12-19): the release PR bumps the nine packages to `1.0.0`, writes the `1.0.0` changelog entry and the rc.5 → 1.0 migration guides, marks RFC-001 as version `1.0` (Stable) and ticks `C-DOC-1`, `C-DOC-6` and `C-REL-5`. Still open: `C-REL-3` (the `v1.0.0` tag) and `C-REL-4` (release note and README install/status lines once the packages are on npm and PyPI); `C-DEMO-3` is recommended and does not block.
 
 > Gate audit (2026-12-14): `C-QA-8` is closed. The 10 core workflows have no failed run on `main` from `2026-11-14T19:59:25Z` to the audit (632 runs, 24 of them cancelled by a newer push). Still open for stable: `C-DOC-1` (the `1.0.0` changelog entry), `C-DOC-6` (README wording), `C-REL-3`, `C-REL-4` and `C-REL-5`, all closed with the `v1.0.0` tag; `C-DEMO-3` is recommended and does not block.
 
@@ -244,16 +246,16 @@ Goal: cut the appropriate prerelease (`beta` only if contract-shaping feedback i
 | S2-8 | `v1.0.0` tag + consolidated release notes + final publication | dev + pm | C-REL-3 |
 | S2-9 | README `1.0` badge/status update and release note; broader announcement only if visibility gates are met | pm | C-REL-4, C-DOC-6 |
 
-#### RC Tag Plan
+#### Release Tag Plan
 
-Every coordinated `1.0.0-rc.N` cut uses a single monorepo release tag with ecosystem-native prerelease normalization (shown for the current `rc.5`; `rc.1` to `rc.4` followed the same pattern):
+Every coordinated cut uses a single monorepo release tag with ecosystem-native version normalization. The release candidates `rc.1` to `rc.5` declared `1.0.0-rc.N` (npm) and `1.0.0rcN` (PyPI) under tag `v1.0.0-rc.N`. The stable release:
 
-1. npm packages declare `1.0.0-rc.5`.
-2. Python packages declare `1.0.0rc5`.
-3. The coordinated release tag is `v1.0.0-rc.5`.
+1. npm packages declare `1.0.0`.
+2. Python packages declare `1.0.0`.
+3. The coordinated release tag is `v1.0.0`.
 4. `.github/workflows/publish-release-train.yml` is the coordinated publication entrypoint for the core release train.
-5. npm prereleases publish under dist-tag `next`; PyPI packages publish as prerelease versions derived from the normalized Python manifests.
-6. Legacy `sdk-v*` and `sdk-python-v*` tags remain package-specific workflows for SDK-only publication paths and are not the coordinated core RC tag.
+5. npm prereleases publish under dist-tag `next` and a stable tag under `latest` (the workflow decides from the tag); PyPI packages publish the version the Python manifests declare, so a plain `pip install` selects `1.0.0` once it is published.
+6. Legacy `sdk-v*` and `sdk-python-v*` tags remain package-specific workflows for SDK-only publication paths and are not the coordinated core release tag.
 
 ---
 
@@ -272,4 +274,4 @@ From `1.0.0` onward **strict SemVer** applies, per [DEPRECATION-POLICY.md](DEPRE
 
 This document is updated at the close of each Sprint. The *Criteria covered* column traces every task back to a checkbox in section 2.
 
-**Next expected revision:** at the `v1.0.0` tag, which closes `C-DOC-1`, `C-DOC-6` and `C-REL-3`..`C-REL-5`.
+**Next expected revision:** after the `v1.0.0` publication, which closes `C-REL-3` and `C-REL-4`.

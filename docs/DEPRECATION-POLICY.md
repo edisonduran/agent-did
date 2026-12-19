@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Agent-DID has now frozen the public contract for the `1.0.0-rc` release train (currently `1.0.0-rc.5`). That is late enough that compatibility rules must be explicit even though the final stable tag is still pending release validation.
+Agent-DID `1.0.0` is the first stable release, after the `1.0.0-rc.1` … `1.0.0-rc.5` release candidates. From `1.0.0` the compatibility rules below are binding.
 
 This policy defines how the project communicates deprecations, breaking changes, and support expectations across:
 
@@ -13,21 +13,20 @@ This policy defines how the project communicates deprecations, breaking changes,
 
 ## Current Compatibility Phase
 
-Agent-DID is currently in the **`1.0.0-rc.N` release-candidate phase** (latest: `1.0.0-rc.5`).
+Agent-DID is in the **stable `1.x` phase** from `1.0.0`.
 
 That means:
 
-- RFC-001 text is treated as Stable for this release train
-- the SDK public APIs, DID document shape, and runtime verification contract are expected to remain frozen
-- remaining repo changes before `v1.0.0` should be limited to bugfixes, documentation corrections, packaging, CI hardening, and release operations
-- if a public-contract change is still required, maintainers should cut another prerelease rather than slipping a breaking change into the active RC
+- RFC-001 version `1.0` is Stable; changes to it follow RFC-001 §11.2
+- the SDK public APIs (see Public API Contract below), the DID document shape and the runtime verification contract follow Semantic Versioning
+- a breaking change needs a new major version; it is not slipped into a minor or patch release
 
 ### Wire freeze
 
-From `1.0.0-rc.5` to `v1.0.0` the **signed and hashed bytes do not change**: the HTTP signature base and profile (RFC-001 §6.5), the canonicalization behind `documentRef` (JCS), the salted commitment URIs, the did:webvh log format and entry hashing, and the DID document shape. Documents, logs and signatures produced by `1.0.0-rc.5` must verify under `v1.0.0`, and the other way round.
+From `1.0.0-rc.5`, through `v1.0.0` and the whole `1.x` line, the **signed and hashed bytes do not change**: the HTTP signature base and profile (RFC-001 §6.5), the canonicalization behind `documentRef` (JCS), the salted commitment URIs, the did:webvh log format and entry hashing, and the DID document shape. Documents, logs and signatures produced by `1.0.0-rc.5` must verify under every `1.x` release, and the other way round.
 
-- **Allowed without a new release candidate:** documentation, tests, CI, packaging, bug fixes that change neither the signed or hashed bytes nor what a conforming verifier accepts or rejects, and additive optional APIs.
-- **Needs a new release candidate** (with a CHANGELOG entry and migration guides): any change to signed or hashed bytes, any change in what a conforming verifier accepts or rejects, and any breaking API change. Verifier-side defaults count: `1.0.0-rc.5` itself tightened some (component order, signature lifetime cap), and that is why it was an RC, not a patch.
+- **Allowed in a minor or patch release** (before `1.0.0`: without a new release candidate): documentation, tests, CI, packaging, bug fixes that change neither the signed or hashed bytes nor what a conforming verifier accepts or rejects, and additive optional APIs.
+- **Needs a new major version** (before `1.0.0`: a new release candidate), with a CHANGELOG entry and migration guides: any change to signed or hashed bytes, any change in what a conforming verifier accepts or rejects, and any breaking API change. Verifier-side defaults count: `1.0.0-rc.5` itself tightened some (component order, signature lifetime cap), and that is why it was an RC, not a patch.
 - **Mechanical check:** `fixtures/wire-freeze.json` pins the SHA-256 of the shared fixtures that define those bytes, and the `CI — Wire Freeze` workflow (`npm run check:wire-freeze`) fails when one changes. Re-pinning is a deliberate act that needs the explanation above in the pull request, like regenerating an API snapshot.
 - **Not a wire change:** new optional did:webvh parameters that DIDs opt into (for example pre-rotation), as long as DIDs that do not use them are unaffected.
 
@@ -41,9 +40,9 @@ After version 1.0.0, Agent-DID strictly follows Semantic Versioning:
 - MINOR version → backward-compatible features only
 - PATCH version → bug fixes only
 
-### RC changes before `v1.0.0`
+### RC phase (historical: `1.0.0-rc.1` to `1.0.0-rc.5`)
 
-During the RC phase:
+During the RC phase, which ended with `1.0.0`:
 
 - fixes should preserve backward compatibility for the frozen public contract
 - any intentional diff in the signature-level API snapshot, required DID document format, or default verification semantics is a release-contract change, not a routine bugfix
@@ -51,7 +50,7 @@ During the RC phase:
 
 ### Historical pre-1.0 note
 
-Before the `1.0.0-rc.1` freeze (2026-11-01), minor releases could include breaking changes during Public Review. That exception no longer applies to the RC branch.
+Before the `1.0.0-rc.1` freeze (2026-11-01), minor releases could include breaking changes during Public Review. That exception no longer applies.
 
 ### Patch releases
 

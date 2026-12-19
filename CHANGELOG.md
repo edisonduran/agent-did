@@ -26,9 +26,23 @@ All of them carry the release version (`1.0.0-rc.N` on npm, `1.0.0rcN` on PyPI).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-19
+
+First stable release. Every criterion in [docs/RELEASE-1.0-CRITERIA.md](docs/RELEASE-1.0-CRITERIA.md) is met, and from this release the packages follow Semantic Versioning under [docs/DEPRECATION-POLICY.md](docs/DEPRECATION-POLICY.md), including its Public API Contract.
+
+**No wire change since `1.0.0-rc.5`.** Signatures, hashes, DID logs and hash URIs made by rc.5 verify in `1.0.0` and the other way round. In `fixtures/wire-freeze.json` only the digest of `fixtures/http-verification-vectors.json` changed since the rc.5 tag, re-pinned each time vectors were added (84 → 101, see Tests); the 84 rc.5 vectors are byte for byte the same, and every other pinned fixture is unchanged.
+
+Migration from rc.5: [sdk/MIGRATION-1.0-rc.5-to-1.0.md](sdk/MIGRATION-1.0-rc.5-to-1.0.md), [sdk-python/MIGRATION-1.0-rc.5-to-1.0.md](sdk-python/MIGRATION-1.0-rc.5-to-1.0.md). Only code that writes did:webvh log entries while pre-rotation is active needs a change.
+
 ### Packages
 
-- **`@agentdid/sdk`** and **`agent-did-sdk`** (the same change in both): see Changed. The other packages change tests and documentation only.
+All nine packages are `1.0.0`. Every integration depends on the SDK of the same release (`agent-did-sdk==1.0.0`, `@agentdid/sdk` `1.0.0`).
+
+- **`@agentdid/sdk`** and **`agent-did-sdk`** (the same change in both): did:webvh pre-rotation requires new commitments in every entry (see Changed). Runtime dependency updates: `didwebvh-ts` 3.2.1, `http-message-signatures` 1.1.2 and `jose` 6.3.1 in TypeScript; `http-message-signatures` 3.1.0 in Python.
+- **`@agentdid/langchain`**: the optional `langsmith` peer dependency moves from `^0.12.0` to `^0.14.0`. No code change.
+- **`agent-did-langchain`**, **`agent-did-crewai`**, **`agent-did-semantic-kernel`**, **`agent-did-a2a`**, **`agent-did-mcp`**: no change of their own beyond the SDK.
+- **`agent-did-microsoft-agent-framework`**: README section on resuming a workflow from a checkpoint (see Documentation). No code change.
+- The Python packages that declared `Development Status :: 4 - Beta` (`agent-did-sdk`, `agent-did-langchain`, `agent-did-semantic-kernel`) now declare `5 - Production/Stable`.
 
 ### Changed
 
@@ -42,9 +56,24 @@ All of them carry the release version (`1.0.0-rc.N` on npm, `1.0.0rcN` on PyPI).
 - `agent-did-microsoft-agent-framework` README: a section on resuming from a checkpoint. A checkpoint saved after the verifier of `add_verified_handoff` ran delivers the payload to the target executor on resume without a new verification, even after the source DID is revoked (checked with `agent-framework` 1.27.0), because the framework has no hook on delivery or on resume (microsoft/agent-framework#4842). The section says which checkpoints to resume from and which to discard. No code change.
 - `@agentdid/sdk` README: a Browser Usage section lists the APIs that need Node.js built-ins (file-backed stores, the SSRF-safe default `fetch`), the Vite setup that bundles the SDK, and how to resolve DIDs with your own `fetchFn`. No code change.
 
+- **Public API contract** ([DEPRECATION-POLICY.md](docs/DEPRECATION-POLICY.md), release criterion C-API-3): the public API of the TypeScript SDK is what its entry point exports, and of the Python SDK the names in `agent_did_sdk.__all__`; deep imports, submodules, `_` names and `@internal` members may change in any release. `sdk/tests/PublicSurface.test.ts` pins the `exports` map, and `CI — Public API Imports` fails when an integration or example imports SDK internals (A2A, MCP and the LangChain Python demo moved to public imports). No change to exports or signatures.
+- [ADR-002](docs/ADR-002-did-webvh-v1.0-Implementation.md) and the [External Conformance Matrix](docs/External-Conformance-Matrix.md) record a deliberate deviation from did:webvh: both SDKs verify the whole log even for a versioned query, so a request for an early version fails when a later entry is invalid, where the did:webvh editors read the specification as still answering it ([didwebvh#315](https://github.com/decentralized-identity/didwebvh/issues/315)).
+- [RFC-001-Resolver-HA-Runbook.md](docs/RFC-001-Resolver-HA-Runbook.md) records a dry run of its failover procedure against rc.5 in both SDKs (release criterion C-OPS-2).
+- RFC-001 is version `1.0` with status Stable (it was `1.0-rc.5`, release candidate); [RFC-001-CHANGELOG.md](docs/RFC-001-CHANGELOG.md) lists the changes since rc.5.
+- `SECURITY.md`: the supported line is `1.0.x` (`1.0.0-rc.5` until `1.0.0` is published), and the project status reads `1.0` (stable) instead of Public Review.
+- Migration guides from rc.5 to `1.0` for both SDKs; the SDK READMEs link them and no longer point to a `MIGRATION-1.0-rc.3-to-rc.5.md` that does not exist.
+
+### Build
+
+- Every GitHub Release of the train carries one CycloneDX 1.6 SBOM per package (2 npm, 7 Python), built from the tagged commit by `ci-sbom.yml` (release criterion C-SUPPLY-1); rc.5 got them after the fact.
+- `registry-install-smoke.yml` runs the QUICKSTART.md examples as written, against the published packages, on Linux x64 and arm64, macOS and Windows, with Node 22 and 24 and Python 3.10 to 3.14, weekly and on every change to QUICKSTART.md.
+- `scripts/check-version-consistency.js` accepts a stable train: pinned install commands then count as published claims, checked against the last published release.
+
 ### Tests
 
 - **HTTP verification vectors** (`fixtures/http-verification-vectors.json`, 84 → 95), from a third-party rerun on rc.5 (`[RFC]` #127): `accept-valid-after-forged-same-nonce` (a forged request does not consume the nonce of the valid one) and `reject-replayed-at-expires` (the pair is kept through `expires` inclusive) use a new `steps` field, a sequence of verifications with one nonce store, each with its own headers, time, verdict and reason. Nine `reject-url-*-literal` vectors sign the URL as written instead of its normalized components, so only the URL form rule can reject them. Both SDKs already passed them; the existing 84 vectors are unchanged. The fixture digest in `fixtures/wire-freeze.json` is re-pinned for this additive change: no signed or hashed bytes and no verifier behavior change.
+- **HTTP verification vectors** (95 → 96): `accept-url-ipv6-host`, a request to an IPv6 literal host signed over `"@authority": [2001:db8::1]` (RFC 9421 §2.2.3). Every vector with an IPv6 host was a rejection, so a verifier that dropped the brackets passed them all. From the same third-party rerun (`[RFC]` #127). Both SDKs already passed it; `fixtures/wire-freeze.json` is re-pinned for this additive change.
+- **HTTP verification vectors** (96 → 98): `accept-additional-ml-dsa-signature` and `accept-additional-ml-dsa-signature-first` add a Web Bot Auth signature (`alg="ml-dsa-44"`, its own label) to a valid Agent-DID signature, after it and before it, as in the post-quantum transition discussed in the IETF Web Bot Auth WG. The request is accepted: RFC-001 §6.5 already says a signature of another profile does not reject a request that carries a valid Agent-DID signature, and no shared vector pinned it. Both SDKs already passed them; `fixtures/wire-freeze.json` is re-pinned for this additive change.
 - **HTTP verification vectors** (98 → 101), proposed by a third-party rerun on main (`[RFC]` #331): requests with more than one signature. `accept-second-agent-did-label-valid` (the first Agent-DID label fails, the second is valid: accepted), `reject-two-agent-did-labels-first-reason` (both fail: the reason is the first label's, `expired`) and `reject-additional-ml-dsa-signature-first-agent-did-invalid` (a Web Bot Auth label first and a failing Agent-DID label: `signature_invalid`, not `tag_mismatch`). Generated by `scripts/regenerate-http-verification-vectors.js` with the fixture's own keys. Both SDKs already passed them; the existing 98 vectors are unchanged and `fixtures/wire-freeze.json` is re-pinned for this additive change.
 - Every line of the crypto, signing, verification and resolver modules is covered in both SDKs, and CI enforces it per module (`sdk/jest.config.js`, `sdk-python/scripts/check_critical_coverage.py`; release criterion C-QA-2). Tests only, plus coverage comments on defensive branches that no input reaches; no behavior change.
 
@@ -375,7 +404,8 @@ First co-versioned release candidate, tagged `v1.0.0-rc.1`. npm packages publish
 
 ---
 
-[Unreleased]: https://github.com/edisonduran/agent-did/compare/v1.0.0-rc.5...HEAD
+[Unreleased]: https://github.com/edisonduran/agent-did/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/edisonduran/agent-did/releases/tag/v1.0.0
 [1.0.0-rc.5]: https://github.com/edisonduran/agent-did/releases/tag/v1.0.0-rc.5
 [1.0.0-rc.4]: https://github.com/edisonduran/agent-did/releases/tag/v1.0.0-rc.4
 [1.0.0-rc.3]: https://github.com/edisonduran/agent-did/releases/tag/v1.0.0-rc.3

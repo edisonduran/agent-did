@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agent-did-mcp"
-version = "1.0.0rc5"
+version = "1.0.0"
 description = "Model Context Protocol (MCP) integration for Agent-DID: OAuth client assertions signed by the agent's DID key, HTTP Message Signatures on MCP requests and a verifying ASGI middleware."
 readme = "README.md"
 # mcp 2.x depends on httpx2, which requires Python 3.11
@@ -14,7 +14,7 @@ authors = [
   { name = "Edison Munoz", email = "edison.munoz@agent-did.org" }
 ]
 dependencies = [
-  "agent-did-sdk==1.0.0rc5",
+  "agent-did-sdk==1.0.0",
   "mcp>=2.3,<3",
 ]
 

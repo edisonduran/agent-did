@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Agent-DID: an identity layer for AI agents (W3C DID/VC, `did:webvh` as the canonical path, Ed25519, HTTP Message Signatures). The repo is a monorepo holding the spec, two SDKs that must stay in parity and six framework integrations. The deferred EVM profile (contracts, `@agentdid/evm`, `agent-did-evm`) lives in `edisonduran/agent-did-evm`. Current train: `1.0.0-rc.5` published 2026-11-16 (breaking RC: payload signature prefix, controller binding, Multikey, the `Agent-DID` header, A2A 1.0 cards); the wire is frozen from rc.5 until `v1.0.0`.
+Agent-DID: an identity layer for AI agents (W3C DID/VC, `did:webvh` as the canonical path, Ed25519, HTTP Message Signatures). The repo is a monorepo holding the spec, two SDKs that must stay in parity and six framework integrations. The deferred EVM profile (contracts, `@agentdid/evm`, `agent-did-evm`) lives in `edisonduran/agent-did-evm`. Current train: `1.0.0`, the first stable release (the last RC, `1.0.0-rc.5`, was published 2026-11-16). The wire is frozen from rc.5 for the whole `1.x` line, and changes follow SemVer.
 
 Maintainers may keep session-specific context in `CLAUDE.local.md`, which is gitignored. Read it when present.
 
@@ -49,7 +49,7 @@ Run a single test with `npm --prefix sdk test -- AgentIdentity.test.ts -t "name"
 
 - **TS/Python parity is mandatory.** Any change to SDK behavior, wire formats or hashing lands in both SDKs in the same PR, with updated interop vectors (`scripts/regenerate-interop-vectors.js`). Never close a work item in a single SDK.
 - **Public API is snapshotted.** If you change exports or signatures intentionally, regenerate them with `npm run api:snapshot` and explain why in the PR. Never regenerate a snapshot just to make a check pass.
-- **Wire/format changes are breaking.** This covers signature bases, the canonicalization behind document hashes, DID log formats and hash URIs. The wire is frozen from `1.0.0-rc.5` to `v1.0.0` (`docs/DEPRECATION-POLICY.md`, `npm run check:wire-freeze`): a wire change needs a new release candidate, an entry in `CHANGELOG.md` and the migration guides (`sdk/MIGRATION-*.md`, `sdk-python/MIGRATION-*.md`).
+- **Wire/format changes are breaking.** This covers signature bases, the canonicalization behind document hashes, DID log formats and hash URIs. The wire is frozen from `1.0.0-rc.5` for the whole `1.x` line (`docs/DEPRECATION-POLICY.md`, `npm run check:wire-freeze`): a wire change needs a new major version, an entry in `CHANGELOG.md` and the migration guides (`sdk/MIGRATION-*.md`, `sdk-python/MIGRATION-*.md`).
 - **Crypto hygiene:**
   - Never derive private keys from public data.
   - Use `@noble/*` in TS and `pynacl`/`hashlib`/`secrets` in Python. RFC 3161 tokens (RSA/ECDSA TSAs) are the only exception: `pkijs` in TS and the optional `rfc3161-client` extra in Python (ADR-007). Canonical JSON for hashing is RFC 8785 (JCS) only: `canonicalizeJson` / `canonicalize_json` (the latter wraps `rfc8785`).

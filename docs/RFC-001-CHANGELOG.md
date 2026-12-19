@@ -2,11 +2,15 @@
 
 This document tracks normative and materially relevant editorial changes to RFC-001 independently from the ecosystem release train tracked in [../CHANGELOG.md](../CHANGELOG.md).
 
-> **Current canonical text:** [RFC-001-Agent-DID-Specification.md](RFC-001-Agent-DID-Specification.md), version `1.0-rc.5` (release candidate). It supersedes `0.3-pivot-pattern-on-webvh`.
+> **Current canonical text:** [RFC-001-Agent-DID-Specification.md](RFC-001-Agent-DID-Specification.md), version `1.0` (Stable). It supersedes `1.0-rc.5` and `0.3-pivot-pattern-on-webvh`.
 
 ---
 
-## [Unreleased] (editorial, after 1.0.0-rc.5)
+## [Unreleased]
+
+## [1.0] - 2026-12-19 (1.0.0)
+
+Status Stable. No change to signed or hashed bytes since `1.0-rc.5`; the changes below are clarifications, two requirements moved from the informative §8.1 into the normative sections, new test vectors and one write-side rule (§6.6 item 8).
 
 ### Result
 
@@ -14,11 +18,12 @@ This document tracks normative and materially relevant editorial changes to RFC-
 - §6.5 item 6: new vectors pin that the `(keyid, nonce)` pair is recorded only after verification (`accept-valid-after-forged-same-nonce`) and kept through `expires` inclusive (`reject-replayed-at-expires`). They use a new `steps` field of `fixtures/http-verification-vectors.json`. Nine `reject-url-*-literal` vectors sign the URL as written, so a verifier that skips the URL form rule finds a valid signature and only the rule rejects them. Reported by a third-party reader in `[RFC]` #127.
 - §6.1 / §6.5 item 6 / §8 (security review for C-SPEC-3, #310): the two requirements that only the informative §8.1 stated are now in the normative sections. §6.1 states whole-log verification of a `did:webvh` log (SCID, `versionId` and `entryHash` chain, proofs by authorized keys, no fallback on an integrity failure) instead of pointing to §8.1 item 2. §6.5 item 6 requires verifier instances that accept requests for the same agents to share the replay record, and states that a pair is kept until `expires` inclusive, as the `reject-replayed-at-expires` vector already pinned. §8.1 adds no MUST-level requirement: it restates these with references, and item 1 states that verification is authentication only. §8.1 adds that fields outside the covered components are unauthenticated (item 8), that the sender chooses what a verifier fetches, with recommended fetch limits (item 9), that a holder of a valid key can fill a replay store (item 4), and that a held log already defeats rollback (item 3, §6.6 item 4). The principles of §8 point to the rules that carry them, and item 3 no longer promises immediate revocation. §8.2 adds remote key services, did:webvh witnesses and shared replay store operators. No wire change and no change in what the reference SDKs accept or reject; a deployment with several verifier instances passes them a shared store, as the anti-replay guide already required.
 - §6.6 item 8: an implementation that offers pre-rotation MUST set new commitments (or end pre-rotation) in every entry it writes while commitments are in force; it SHOULD NOT commit again to a key the log has already set in `updateKeys`, and MAY commit to the same unused recovery keys in every entry. Write-side only: what a verifier accepts does not change, and no wire change. Both SDKs enforce it.
+- §6.5: a request is accepted when any of its labels carries a valid Agent-DID signature, whatever its position; labels that fail, of this profile or another, do not reject it. The text said so only for a signature of another profile. Both SDKs already behaved this way; vectors `accept-second-agent-did-label-valid`, `reject-two-agent-did-labels-first-reason` and `reject-additional-ml-dsa-signature-first-agent-did-invalid` pin it (`[RFC]` #331), and `accept-additional-ml-dsa-signature` / `-first` pin a Web Bot Auth `ml-dsa-44` signature next to a valid Agent-DID one.
 - The anti-replay guide states that `keyid_not_bound` means the `keyid` is not a DID URL of the agent DID; a `keyid` of the agent DID that the document does not list is `keyid_not_authorized`.
 
 ---
 
-## [1.0-rc.5] - Unreleased (1.0.0-rc.5)
+## [1.0-rc.5] - 2026-11-16 (1.0.0-rc.5)
 
 ### Result
 
