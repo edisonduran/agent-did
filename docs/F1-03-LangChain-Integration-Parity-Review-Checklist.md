@@ -98,6 +98,7 @@ Parity verification is complete when:
 
 | Date | Change |
 |------|--------|
+| 2026-12-19 | `1.0.0` published on npm and PyPI: both LangChain READMEs install the stable release instead of the RC channel. No code change; parity unchanged. |
 | 2026-12-19 | Metadata moved to the stable `1.0.0` release (npm and PyPI `1.0.0`); pins the matching SDK, and LangChain Python declares `Development Status :: 5 - Production/Stable`. No functional changes to the integration surface; parity unchanged. |
 | 2026-11-16 | The LangChain Python did:wba demo imports `encode_public_key_multibase` from `agent_did_sdk` instead of the internal `agent_did_sdk.crypto.multibase` submodule; `scripts/check-public-api-imports.js` now checks that integrations and examples use only the SDK entry points (docs/DEPRECATION-POLICY.md, "Public API Contract"). No change to the integration surface; parity unchanged. |
 | 2026-11-15 | The HTTP signing tools of both packages return the agent DID in the `Agent-DID` header (`sig1="<did>"`) instead of `Signature-Agent` (ADR-006 D-8a), because they sign through the SDK; the LangChain Python test checks the new header. No change to the integration surface; parity unchanged. |

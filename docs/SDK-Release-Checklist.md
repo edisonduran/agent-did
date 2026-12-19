@@ -69,8 +69,8 @@ Run from the repository root unless noted otherwise.
 - [ ] `sdk/package.json` versioning and publish metadata are correct for the release.
 - [ ] npm Trusted Publishing is configured for `.github/workflows/publish-sdk.yml`.
 - [ ] Published npm metadata is expected to show GitHub Actions provenance for `.github/workflows/publish-sdk.yml`.
-- [ ] **`1.0.0` release-candidate train only:** `publish-release-train.yml` publishes prereleases under the `next` dist-tag, and npm trusted publishing (OIDC) cannot change dist-tags. Until stable `1.0.0` ships, a maintainer moves `latest` by hand after each RC, because the `0.x` versions it would otherwise point to are deprecated. Run this from an interactive terminal, since npm 2FA confirms in the browser:
-  `npx -y npm@11 dist-tag add "@agentdid/sdk@<version>" latest` and `npx -y npm@11 dist-tag add "@agentdid/langchain@<version>" latest`.
+- [ ] **npm dist-tags:** `publish-release-train.yml` publishes a prerelease tag (`vX.Y.Z-rc.N`) under `next` and a stable tag under `latest`; npm trusted publishing (OIDC) cannot change other dist-tags. After a stable release, a maintainer points `next` at it too, so `@next` never installs an older prerelease. During the `1.0.0` RC train `latest` was moved by hand after each RC for the same reason. Run this from an interactive terminal, since npm 2FA confirms in the browser:
+  `npx -y npm@11 dist-tag add "@agentdid/sdk@<version>" next` and `npx -y npm@11 dist-tag add "@agentdid/langchain@<version>" next`.
   Verify with `npm dist-tag ls @agentdid/sdk`.
 
 ---

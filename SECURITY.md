@@ -57,7 +57,7 @@ We follow a **coordinated disclosure** model with a **fix coordinated to severit
 
 ## 2. Supported Versions
 
-Security fixes are applied to the **latest `1.0.x` release** of each package. We do not maintain LTS branches. Until `1.0.0` is on npm and PyPI, the latest release candidate (`1.0.0-rc.5`) stays supported.
+Security fixes are applied to the **latest `1.0.x` release** of each package. We do not maintain LTS branches.
 
 | Package | Channel | Currently supported |
 |---|---|---|
@@ -66,7 +66,7 @@ Security fixes are applied to the **latest `1.0.x` release** of each package. We
 | Deferred EVM profile (`AgentRegistry` contract, `@agentdid/evm`, `agent-did-evm`) | repo `edisonduran/agent-did-evm` | `main` branch (optional profile only; no public testnet or mainnet deployment claimed). Report through this policy |
 | Framework integrations | repo `integrations/*/` | `main` branch |
 
-The `0.x` releases (`@agentdid/sdk` 0.2.0, `agent-did-sdk` 0.1.0) predate the 1.0 profile and are not supported: their DIDs and HTTP signatures do not interoperate with `1.0` (see the migration guides). The `1.0.0` release candidates are not supported either once `1.0.0` is published; upgrade to the latest `1.0.x`. Backports may be made at maintainer discretion. The deprecation and breaking-change policy is documented in [`docs/DEPRECATION-POLICY.md`](docs/DEPRECATION-POLICY.md).
+The `0.x` releases (`@agentdid/sdk` 0.2.0, `agent-did-sdk` 0.1.0) predate the 1.0 profile and are not supported: their DIDs and HTTP signatures do not interoperate with `1.0` (see the migration guides). The `1.0.0` release candidates are not supported either; upgrade to the latest `1.0.x`. Backports may be made at maintainer discretion. The deprecation and breaking-change policy is documented in [`docs/DEPRECATION-POLICY.md`](docs/DEPRECATION-POLICY.md).
 
 ---
 
