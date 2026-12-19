@@ -78,6 +78,7 @@ F2-05 is complete for repo scope when the package has a functional factory, expl
 
 | Date | Change |
 |------|--------|
+| 2026-12-19 | Metadata moved to the stable `1.0.0` release; pins `agent-did-sdk==1.0.0`. No functional changes to the integration surface. |
 | 2026-11-14 | `allow_private_network_targets=True` reaches the SDK signer (`http_security`); before, the tool accepted the target and the SDK refused it. Test signs for `http://127.0.0.1:8080` end to end. |
 | 2026-11-14 | The output guardrail reads the agent's output from CrewAI's `TaskOutput` (`pydantic`, `json_dict`, or `raw` parsed as a JSON object) and returns `(True, output)` (it returned `(True, None)`, which CrewAI rejects, and looked at the `TaskOutput` fields). Callbacks give the observer the plain structure, never the framework object; a failing event handler logs a warning instead of dropping the event silently. New `tests/test_runtime_kickoff.py` runs real tasks through `Crew.kickoff` with a fake LLM. |
 | 2026-11-14 | HTTP target validation uses the SDK policy (`validate_http_target`) and observability uses the SDK sanitizer (`sanitize_observability_attributes`): sensitive fields are redacted whatever their type, headers with the same `{redacted, length}` marker. The output sanitizer uses the SDK's sensitive-name rule. Local copies deleted. |
