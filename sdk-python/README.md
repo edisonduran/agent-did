@@ -19,7 +19,7 @@ Pythonic surface conventions apply:
 ## Installation
 
 ```bash
-pip install agent-did-sdk==1.0.0rc5
+pip install agent-did-sdk
 ```
 
 For development:
@@ -31,7 +31,7 @@ pip install -e ".[dev]"
 RFC 3161 timestamp tokens (`verify_timestamp_token`, `create_timestamp_request` and the `timestamp_token` option of `verify_signature_at_time`) need the optional extra, which adds `rfc3161-client` (no Windows ARM64 wheel):
 
 ```bash
-pip install "agent-did-sdk[timestamps]==1.0.0rc5"
+pip install "agent-did-sdk[timestamps]"
 ```
 
 The optional EVM registry adapter is a separate package, `agent-did-evm`, maintained in [edisonduran/agent-did-evm](https://github.com/edisonduran/agent-did-evm). Up to `1.0.0rc4` it shipped here as `agent_did_sdk.evm` (extra `[evm]`).

@@ -113,17 +113,17 @@ The project is past the specification-only phase: it includes a functional imple
 - **Compliance checklist**: [docs/RFC-001-Compliance-Checklist.md](docs/RFC-001-Compliance-Checklist.md)
 - **External conformance matrix**: [docs/External-Conformance-Matrix.md](docs/External-Conformance-Matrix.md) (what is proven against did:webvh, RFC 9421, RFC 8785 and others, and what is not yet)
 - **Current result**: see the [External Conformance Matrix](docs/External-Conformance-Matrix.md) for what is proven against did:webvh, RFC 9421, RFC 8785, RFC 9530 and RFC 8941 (PASS, scoped or not covered). The checklist's MUST `11/11` and SHOULD `5/5` measure the SDKs against our own RFC-001 and are not external evidence
-- **Published prerelease (2026-11-16, tag `v1.0.0-rc.5`)**: `@agentdid/sdk` and `@agentdid/langchain` at `1.0.0-rc.5` on npm (dist-tags `next` and `latest`); `agent-did-sdk`, `agent-did-langchain`, `agent-did-crewai`, `agent-did-semantic-kernel`, `agent-did-microsoft-agent-framework`, `agent-did-a2a` and the new `agent-did-mcp` `1.0.0rc5` on PyPI. The wire is frozen from this release until `v1.0.0`. Security fixes: [GHSA-jrfh-2gph-x8hf](https://github.com/edisonduran/agent-did/security/advisories/GHSA-jrfh-2gph-x8hf), [GHSA-mw8q-f77r-qhrr](https://github.com/edisonduran/agent-did/security/advisories/GHSA-mw8q-f77r-qhrr), [GHSA-54mg-ghhc-7r3j](https://github.com/edisonduran/agent-did/security/advisories/GHSA-54mg-ghhc-7r3j); earlier releases are deprecated
+- **Published release (2026-12-19, tag `v1.0.0`)**: `@agentdid/sdk` and `@agentdid/langchain` `1.0.0` on npm (dist-tag `latest`); `agent-did-sdk`, `agent-did-langchain`, `agent-did-crewai`, `agent-did-semantic-kernel`, `agent-did-microsoft-agent-framework`, `agent-did-a2a` and `agent-did-mcp` `1.0.0` on PyPI. No wire change since rc.5; from `1.0.0`, changes follow Semantic Versioning ([docs/DEPRECATION-POLICY.md](docs/DEPRECATION-POLICY.md)). Coming from rc.5: [sdk/MIGRATION-1.0-rc.5-to-1.0.md](sdk/MIGRATION-1.0-rc.5-to-1.0.md), [sdk-python/MIGRATION-1.0-rc.5-to-1.0.md](sdk-python/MIGRATION-1.0-rc.5-to-1.0.md). Security fixes: [GHSA-jrfh-2gph-x8hf](https://github.com/edisonduran/agent-did/security/advisories/GHSA-jrfh-2gph-x8hf), [GHSA-mw8q-f77r-qhrr](https://github.com/edisonduran/agent-did/security/advisories/GHSA-mw8q-f77r-qhrr), [GHSA-54mg-ghhc-7r3j](https://github.com/edisonduran/agent-did/security/advisories/GHSA-54mg-ghhc-7r3j); the release candidates are superseded by `1.0.0`
 - **Security release**: `1.0.0-rc.2` fixes [GHSA-g97p-4qrw-9hvf](https://github.com/edisonduran/agent-did/security/advisories/GHSA-g97p-4qrw-9hvf). `1.0.0-rc.1` / `1.0.0rc1` are deprecated; upgrade and recreate any bootstrap controller created with them (see the advisory)
 - **Breaking release candidate**: `1.0.0-rc.3` issues did:webvh v1.0 DIDs (self-certifying SCID, controller-signed `did.jsonl` log verified on resolution), signs HTTP requests as RFC 9421 HTTP Message Signatures, canonicalizes `documentRef` with RFC 8785 (JCS) and salts the model and prompt commitments. rc.2 and rc.3 do not interoperate; see [sdk/MIGRATION-1.0-rc.2-to-rc.3.md](sdk/MIGRATION-1.0-rc.2-to-rc.3.md) and [sdk-python/MIGRATION-1.0-rc.2-to-rc.3.md](sdk-python/MIGRATION-1.0-rc.2-to-rc.3.md)
-- **Install the RC explicitly**: `npm install @agentdid/sdk@next` / `pip install agent-did-sdk==1.0.0rc5`. `@next` always selects the newest release candidate. A plain `pip install agent-did-sdk` still resolves the pre-RC `0.1.0`, because pip skips prereleases unless pinned or given `--pre`; do not rely on the `latest` npm tag either, pin the version
-- **Breaking wire change in the RC**: HTTP message signatures now sign the `"@signature-params"` line (RFC 9421 §2.5), so signatures from `@agentdid/sdk` ≤ 0.2.0 or `agent-did-sdk` ≤ 0.1.0 do not verify against the RC and vice versa; see [CHANGELOG.md](CHANGELOG.md)
+- **Install**: `npm install @agentdid/sdk` / `pip install agent-did-sdk` select `1.0.0`. Pin the version in production (`@agentdid/sdk@1.0.0`, `agent-did-sdk==1.0.0`)
+- **Breaking wire change from `0.x`**: HTTP message signatures now sign the `"@signature-params"` line (RFC 9421 §2.5), so signatures from `@agentdid/sdk` ≤ 0.2.0 or `agent-did-sdk` ≤ 0.1.0 do not verify against the RC and vice versa; see [CHANGELOG.md](CHANGELOG.md)
 - **Runtime floor**: `@agentdid/sdk` requires Node.js 22.12+ and `@agentdid/langchain` 22+. `agent-did-sdk` does not install on Alpine (musl) or Windows ARM64, because its did:webvh dependency requires `aries-askar` (see [Platform support](sdk-python/README.md#platform-support), checked in CI)
 - **`0.x -> 1.0` migration**: [sdk/MIGRATION-0.x-to-1.0.md](sdk/MIGRATION-0.x-to-1.0.md), [sdk-python/MIGRATION-0.x-to-1.0.md](sdk-python/MIGRATION-0.x-to-1.0.md)
 - **`rc.2 -> rc.3` migration**: [sdk/MIGRATION-1.0-rc.2-to-rc.3.md](sdk/MIGRATION-1.0-rc.2-to-rc.3.md), [sdk-python/MIGRATION-1.0-rc.2-to-rc.3.md](sdk-python/MIGRATION-1.0-rc.2-to-rc.3.md)
 - **`rc.3 -> rc.4` migration**: [sdk/MIGRATION-1.0-rc.3-to-rc.4.md](sdk/MIGRATION-1.0-rc.3-to-rc.4.md), [sdk-python/MIGRATION-1.0-rc.3-to-rc.4.md](sdk-python/MIGRATION-1.0-rc.3-to-rc.4.md)
 - **Release-train evidence**: [docs/RELEASE-1.0-CRITERIA.md](docs/RELEASE-1.0-CRITERIA.md), [docs/RELEASE-1.0-COMPATIBILITY-MATRIX.md](docs/RELEASE-1.0-COMPATIBILITY-MATRIX.md), [docs/RELEASE-1.0-INTEGRATION-EVIDENCE.md](docs/RELEASE-1.0-INTEGRATION-EVIDENCE.md)
-- **Current RC work**: the clean-install smokes, the demo and the feedback window on `1.0.0-rc.5` are done, and the 30-day green window on `main` closed on 2026-12-14; what remains for `v1.0.0` is the tag itself, with its changelog entry, release note and README update (see the [release criteria](docs/RELEASE-1.0-CRITERIA.md))
+- **Release status**: every criterion in the [release criteria](docs/RELEASE-1.0-CRITERIA.md) is met; `v1.0.0` was tagged and published on 2026-12-19
 - **Start here**: [QUICKSTART.md](QUICKSTART.md), [SECURITY.md](SECURITY.md), [docs/INDEX.md](docs/INDEX.md), [docs/DEPRECATION-POLICY.md](docs/DEPRECATION-POLICY.md)
 
 ## Build In Public
@@ -131,15 +131,15 @@ The project is past the specification-only phase: it includes a functional imple
 Agent-DID is an open project developed in public; the current release train is `1.0.0`.
 
 - The core RFC lifecycle is implemented, covered by conformance checks, and frozen in-repo as the current Stable release contract.
-- The co-versioned `1.0.0-rc.5` prerelease is published on npm and PyPI across the shipped SDK and integration packages.
+- The co-versioned `1.0.0` release is published on npm and PyPI across the shipped SDK and integration packages.
 - The `did:webvh` runtime path, validation drills, and framework integrations are functional, and the release path now explicitly follows `did:webvh` as the canonical deployment story.
-- Community feedback is explicitly welcome during the RC window before the final `v1.0.0` tag.
-- RC and post-`1.0` compatibility expectations are documented in [docs/DEPRECATION-POLICY.md](docs/DEPRECATION-POLICY.md).
+- Community feedback is welcome: bugs and errata go into `1.0.x`, proposals into the next minor or major version.
+- Post-`1.0` compatibility expectations (Semantic Versioning, the wire freeze for `1.x`, the public API contract) are documented in [docs/DEPRECATION-POLICY.md](docs/DEPRECATION-POLICY.md).
 - Security reporting instructions are documented in [SECURITY.md](SECURITY.md).
 
 If you want to help shape the next stage, the highest-leverage open areas today are:
 
-- **v1.0 RC validation**: try the published `1.0.0-rc.5` and report anything that should block the final `v1.0.0` tag
+- **v1.0 adoption**: try the published `1.0.0` and report bugs, interop gaps or missing integrations
 - **F2-03** production resolver hardening beyond the shipped source-adapter baseline
 - **F2-07** formal whitepaper publication
 - **F2-08** Azure AI Agent Service integration

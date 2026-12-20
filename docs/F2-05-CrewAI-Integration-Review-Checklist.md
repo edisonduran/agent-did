@@ -85,6 +85,7 @@ CrewAI review is complete when the current package state is accurately described
 
 | Date | Change |
 |------|--------|
+| 2026-12-19 | Review gate: the README names the published `1.0.0` SDK as its compatibility target. No code change. |
 | 2026-12-19 | Release metadata moved to the stable `1.0.0` release; pins `agent-did-sdk==1.0.0`. No functional changes to the integration surface. |
 | 2026-11-14 | Review gate: the private-target option is tested end to end through the SDK signer. |
 | 2026-11-14 | Review gate: the guardrail and callbacks are exercised through a real `Crew.kickoff` (fake LLM), not only with dictionaries. |

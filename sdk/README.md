@@ -30,7 +30,7 @@ Agent-DID solves this with:
 ## Installation
 
 ```bash
-npm install @agentdid/sdk@next
+npm install @agentdid/sdk
 ```
 
 Requires **Node.js 22.12+** (22.23.4+, 24.22.1+ or 26.12.1+ recommended for the October 2026 Node.js security fixes). For browser bundles, see [Browser Usage](#browser-usage).

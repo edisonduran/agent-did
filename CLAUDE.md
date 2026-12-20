@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Agent-DID: an identity layer for AI agents (W3C DID/VC, `did:webvh` as the canonical path, Ed25519, HTTP Message Signatures). The repo is a monorepo holding the spec, two SDKs that must stay in parity and six framework integrations. The deferred EVM profile (contracts, `@agentdid/evm`, `agent-did-evm`) lives in `edisonduran/agent-did-evm`. Current train: `1.0.0`, the first stable release (the last RC, `1.0.0-rc.5`, was published 2026-11-16). The wire is frozen from rc.5 for the whole `1.x` line, and changes follow SemVer.
+Agent-DID: an identity layer for AI agents (W3C DID/VC, `did:webvh` as the canonical path, Ed25519, HTTP Message Signatures). The repo is a monorepo holding the spec, two SDKs that must stay in parity and six framework integrations. The deferred EVM profile (contracts, `@agentdid/evm`, `agent-did-evm`) lives in `edisonduran/agent-did-evm`. Current train: `1.0.0`, the first stable release, published 2026-12-19 (the last RC, `1.0.0-rc.5`, was published 2026-11-16). The wire is frozen from rc.5 for the whole `1.x` line, and changes follow SemVer.
 
 Maintainers may keep session-specific context in `CLAUDE.local.md`, which is gitignored. Read it when present.
 

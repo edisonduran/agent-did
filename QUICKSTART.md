@@ -18,10 +18,10 @@ If you want a live browser walkthrough before wiring code, open [Agent-DID in Ac
 Install (requires Node.js 22.12+):
 
 ```bash
-npm install @agentdid/sdk@next
+npm install @agentdid/sdk@1.0.0
 ```
 
-`@next` selects the newest release candidate (currently `1.0.0-rc.5`). Pin the version in production: the `0.x` releases do not interoperate with the release candidates.
+`1.0.0` is the stable release, so a plain `npm install @agentdid/sdk` selects it too. Pin the version in production: the `0.x` releases do not interoperate with `1.0`.
 
 Save this as `quickstart.js` and run `node quickstart.js`:
 
@@ -74,10 +74,10 @@ This snippet proves the current local SDK signing flow. The SDK auto-bootstraps 
 Install:
 
 ```bash
-pip install agent-did-sdk==1.0.0rc5
+pip install agent-did-sdk==1.0.0
 ```
 
-Pinning `1.0.0rc5` selects the release candidate; without it pip installs the pre-RC `0.1.0`, whose DIDs and HTTP signatures do not interoperate with `1.0.0rc5`. The SDK needs a glibc Linux, macOS or Windows x86_64 environment (no Alpine or Windows ARM64; see [Platform support](sdk-python/README.md#platform-support)).
+`1.0.0` is the stable release, so a plain `pip install agent-did-sdk` selects it too. The pre-1.0 `0.1.0` does not interoperate with `1.0`. The SDK needs a glibc Linux, macOS or Windows x86_64 environment (no Alpine or Windows ARM64; see [Platform support](sdk-python/README.md#platform-support)).
 
 Save this as `quickstart.py` and run `python quickstart.py`:
 
