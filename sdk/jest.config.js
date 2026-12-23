@@ -23,6 +23,6 @@ module.exports = {
     "./src/core/message-signing.ts": { lines: 100 },
   },
   transformIgnorePatterns: [
-    "node_modules/(?!@noble/curves|@noble/hashes|jose)"
+    "node_modules/(?!@noble/curves|@noble/hashes|jose|fast-check|pure-rand)"
   ]
 };
