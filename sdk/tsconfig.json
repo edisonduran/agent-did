@@ -10,7 +10,8 @@
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "paths": {
-      "structured-headers": ["./node_modules/structured-headers/dist/index.d.ts"]
+      "structured-headers": ["./node_modules/structured-headers/dist/index.d.ts"],
+      "fast-check": ["./node_modules/fast-check/lib/fast-check.d.ts"]
     }
   },
   "include": ["src/**/*"],

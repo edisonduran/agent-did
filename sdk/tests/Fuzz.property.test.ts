@@ -6,7 +6,7 @@
  * `ci-fuzz.yml` raises it with FUZZ_RUNS. Python parity:
  * sdk-python/tests/test_fuzz_properties.py.
  */
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { LocalKeySigner } from '../src/core/signer';
 import {
   HttpSignatureError,
@@ -23,6 +23,9 @@ import {
 
 const RUNS = Number.parseInt(process.env.FUZZ_RUNS ?? '', 10) || 100;
 const SLOW_RUNS = Math.max(10, Math.floor(RUNS / 5));
+
+// fast-check 5 properties are always async, so Jest's 5 s default would apply to the nightly budget.
+jest.setTimeout(300_000);
 
 /** Runs `fn`, returning the thrown value (or undefined). */
 function thrown(fn: () => unknown): unknown {
@@ -42,8 +45,8 @@ const sfLike = fc.oneof(
 );
 
 describe('Structured Fields parsers (property)', () => {
-  it('parseSignatureInputHeader only throws HttpSignatureError', () => {
-    fc.assert(
+  it('parseSignatureInputHeader only throws HttpSignatureError', async () => {
+    await fc.assert(
       fc.property(sfLike, (input) => {
         const error = thrown(() => parseSignatureInputHeader(input));
         expect(error === undefined || error instanceof HttpSignatureError).toBe(true);
@@ -52,8 +55,8 @@ describe('Structured Fields parsers (property)', () => {
     );
   });
 
-  it('parseSignatureHeader only throws HttpSignatureError', () => {
-    fc.assert(
+  it('parseSignatureHeader only throws HttpSignatureError', async () => {
+    await fc.assert(
       fc.property(sfLike, (input) => {
         const error = thrown(() => parseSignatureHeader(input));
         expect(error === undefined || error instanceof HttpSignatureError).toBe(true);
@@ -62,9 +65,9 @@ describe('Structured Fields parsers (property)', () => {
     );
   });
 
-  it('parseSignatureHeader round-trips serialized byte sequences', () => {
+  it('parseSignatureHeader round-trips serialized byte sequences', async () => {
     const label = fc.stringMatching(/^[a-z][a-z0-9_-]{0,10}$/u);
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.uniqueArray(fc.tuple(label, fc.uint8Array({ minLength: 0, maxLength: 80 })), {
           minLength: 1,
@@ -86,10 +89,10 @@ describe('Structured Fields parsers (property)', () => {
     );
   });
 
-  it('parseSignatureInputHeader round-trips serialized inner lists', () => {
+  it('parseSignatureInputHeader round-trips serialized inner lists', async () => {
     const label = fc.stringMatching(/^[a-z][a-z0-9_-]{0,10}$/u);
     const component = fc.constantFrom('@method', '@authority', '@path', '@query', 'content-digest', 'date');
-    fc.assert(
+    await fc.assert(
       fc.property(
         label,
         fc.array(component, { minLength: 1, maxLength: 6 }),
@@ -109,8 +112,8 @@ describe('Structured Fields parsers (property)', () => {
 });
 
 describe('publicKeyMultibase (property)', () => {
-  it('round-trips any 32-byte key', () => {
-    fc.assert(
+  it('round-trips any 32-byte key', async () => {
+    await fc.assert(
       fc.property(fc.uint8Array({ minLength: 32, maxLength: 32 }), (key) => {
         const encoded = encodePublicKeyMultibase(key);
         expect(encoded.startsWith('z')).toBe(true);
@@ -120,8 +123,8 @@ describe('publicKeyMultibase (property)', () => {
     );
   });
 
-  it('rejects any key that is not 32 bytes', () => {
-    fc.assert(
+  it('rejects any key that is not 32 bytes', async () => {
+    await fc.assert(
       fc.property(
         fc.uint8Array({ maxLength: 64 }).filter((key) => key.length !== 32),
         (key) => {
@@ -132,9 +135,9 @@ describe('publicKeyMultibase (property)', () => {
     );
   });
 
-  it('decode throws only Error and returns exactly 32 bytes otherwise', () => {
+  it('decode throws only Error and returns exactly 32 bytes otherwise', async () => {
     const b58Like = fc.stringMatching(/^z?[1-9A-HJ-NP-Za-km-z0-9]{0,60}$/u);
-    fc.assert(
+    await fc.assert(
       fc.property(fc.oneof(fc.string({ maxLength: 80 }), b58Like), (input) => {
         let result: Uint8Array | undefined;
         const error = thrown(() => {
@@ -150,8 +153,8 @@ describe('publicKeyMultibase (property)', () => {
     );
   });
 
-  it('legacy z+hex keys are always rejected', () => {
-    fc.assert(
+  it('legacy z+hex keys are always rejected', async () => {
+    await fc.assert(
       fc.property(fc.uint8Array({ minLength: 32, maxLength: 32 }), (key) => {
         const hex = Buffer.from(key).toString('hex');
         expect(() => decodePublicKeyMultibase(`z${hex}`)).toThrow('Unable to decode publicKeyMultibase');
@@ -194,7 +197,7 @@ describe('did.jsonl resolution (property)', () => {
 
   it('arbitrary text only fails with DidWebvhError', async () => {
     await fc.assert(
-      fc.asyncProperty(
+      fc.property(
         fc.oneof(fc.string({ maxLength: 200 }), fc.string({ unit: 'binary', maxLength: 80 })),
         async (text) => {
           expect(await resolveOutcome(text)).toBe('rejected');
@@ -206,7 +209,7 @@ describe('did.jsonl resolution (property)', () => {
 
   it('arbitrary JSON lines only fail with DidWebvhError', async () => {
     await fc.assert(
-      fc.asyncProperty(fc.array(fc.jsonValue(), { minLength: 1, maxLength: 3 }), async (values) => {
+      fc.property(fc.array(fc.jsonValue(), { minLength: 1, maxLength: 3 }), async (values) => {
         const text = values.map((value) => JSON.stringify(value)).join('\n');
         expect(await resolveOutcome(text)).toBe('rejected');
       }),
@@ -216,7 +219,7 @@ describe('did.jsonl resolution (property)', () => {
 
   it('a mutated valid log is rejected or resolves to the identical document', async () => {
     await fc.assert(
-      fc.asyncProperty(
+      fc.property(
         fc.nat({ max: validLog.length - 1 }),
         fc.string({ minLength: 1, maxLength: 3 }),
         async (index, replacement) => {
@@ -229,7 +232,7 @@ describe('did.jsonl resolution (property)', () => {
 
   it('a truncated valid log is rejected or resolves to the identical document', async () => {
     await fc.assert(
-      fc.asyncProperty(fc.nat({ max: validLog.length }), async (end) => {
+      fc.property(fc.nat({ max: validLog.length }), async (end) => {
         await resolveOutcome(validLog.slice(0, end));
       }),
       { numRuns: SLOW_RUNS }
