@@ -124,7 +124,8 @@ const LIVE_DOCS = [
   'integrations/langchain/README.md', 'integrations/langchain-python/README.md', 'integrations/crewai/README.md',
   'integrations/semantic-kernel/README.md', 'integrations/microsoft-agent-framework/README.md', 'integrations/a2a/README.md',
   'integrations/mcp/README.md',
-  'docs/RELEASE-1.0-CRITERIA.md', 'docs/INDEX.md'
+  'docs/RELEASE-1.0-CRITERIA.md', 'docs/INDEX.md',
+  'AGENTS.md', 'site/llms.txt', 'site/skills/agent-did/SKILL.md'
 ].filter((file) => fs.existsSync(path.join(root, file)));
 
 const RULES = [

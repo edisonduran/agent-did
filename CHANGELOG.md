@@ -26,6 +26,10 @@ All of them carry the release version (`1.0.0-rc.N` on npm, `1.0.0rcN` on PyPI).
 
 ## [Unreleased]
 
+### Documentation
+
+- Entry points for AI agents: `https://agent-did.org/llms.txt`, an agent skill (`site/skills/agent-did/SKILL.md`, served by the site) that covers creating, publishing, signing and verifying with a hosted `did:webvh` identity, and `AGENTS.md`. Unknown paths on agent-did.org now answer HTTP 404 instead of the home page.
+
 ## [1.0.0] - 2026-12-19
 
 First stable release. Every criterion in [docs/RELEASE-1.0-CRITERIA.md](docs/RELEASE-1.0-CRITERIA.md) is met, and from this release the packages follow Semantic Versioning under [docs/DEPRECATION-POLICY.md](docs/DEPRECATION-POLICY.md), including its Public API Contract.

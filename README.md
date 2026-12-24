@@ -31,6 +31,7 @@ OAuth delegates this to a centralized provider. MCP leaves it out of scope by de
 
 > **For contributors (Release Candidate):**
 > - Start here: [QUICKSTART.md](QUICKSTART.md)
+> - AI agents: [agent skill](site/skills/agent-did/SKILL.md) and [llms.txt](https://agent-did.org/llms.txt)
 > - Contribution workflow: [CONTRIBUTING.md](CONTRIBUTING.md)
 > - Security reporting: [SECURITY.md](SECURITY.md)
 > - Docs navigation: [docs/INDEX.md](docs/INDEX.md)
