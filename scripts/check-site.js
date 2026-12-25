@@ -6,8 +6,9 @@
  *                                       repository key (.github/security/agent-did-security.asc). Needs gpg.
  *   node scripts/check-site.js --live   also fetches https://agent-did.org and checks that it serves the
  *                                       repository files: /v1 byte for byte with a JSON-LD media type, the
- *                                       signed security.txt, the vocabulary and the A2A extension pages; and
- *                                       that security.txt does not expire within 30 days.
+ *                                       signed security.txt, llms.txt, the agent skill, the vocabulary and the
+ *                                       A2A extension pages; that an unknown path is a 404; and that
+ *                                       security.txt does not expire within 30 days.
  */
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
@@ -74,6 +75,17 @@ async function checkLive(context, security) {
   const signed = lf(fs.readFileSync(path.join(root, 'site', '.well-known', 'security.txt'), 'utf8'));
   if (txt.response.status !== 200) problem(`${ORIGIN}/.well-known/security.txt: HTTP ${txt.response.status}`);
   else if (lf(txt.body.toString('utf8')) !== signed) problem(`${ORIGIN}/.well-known/security.txt: differs from site/.well-known/security.txt`);
+
+  for (const file of ['/llms.txt', '/skills/agent-did/SKILL.md']) {
+    const { response, body } = await fetchPath(file);
+    const source = lf(fs.readFileSync(path.join(root, 'site', file), 'utf8'));
+    if (response.status !== 200) problem(`${ORIGIN}${file}: HTTP ${response.status}`);
+    else if (lf(body.toString('utf8')) !== source) problem(`${ORIGIN}${file}: differs from site${file}`);
+  }
+
+  // Without 404.html, Cloudflare Pages answers unknown paths with the home page and HTTP 200.
+  const missing = await fetchPath('/check-site-no-such-page');
+  if (missing.response.status !== 404) problem(`${ORIGIN}: an unknown path answers HTTP ${missing.response.status}, expected 404`);
 
   for (const page of ['/vocab', '/a2a/identity/v1']) {
     const { response } = await fetchPath(page);

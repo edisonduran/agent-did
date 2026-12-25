@@ -10,6 +10,9 @@
 | `https://agent-did.org/vocab` | `site/vocab.html` | Human-readable index of the `https://agent-did.org/vocab#` terms. |
 | `https://agent-did.org/a2a/identity/v1` | `site/a2a/identity/v1.html` | The A2A extension URI ([composition contract](RFC-001-A2A-Identity-Composition-Contract.md) §3). |
 | `https://agent-did.org/.well-known/security.txt` | `site/.well-known/security.txt` | RFC 9116, clearsigned with the key in `SECURITY.md`. Its signed text is `.github/security/security.txt`. |
+| `https://agent-did.org/llms.txt` | `site/llms.txt` | Index of the documentation for AI agents. |
+| `https://agent-did.org/skills/agent-did/SKILL.md` | `site/skills/agent-did/SKILL.md` | Skill an agent can load: create an identity, sign requests, verify a caller. Run its code blocks when you change them. |
+| any other path | `site/404.html` | HTTP 404. Without this file Cloudflare Pages answers unknown paths with the home page and HTTP 200. |
 | `https://agent-did.org/` | `site/index.html` | Links to the repository and the URLs above. |
 
 Response headers are in `site/_headers`. `scripts/build-site.js` assembles `site-dist/` and refuses to build when the context does not match its pin or the signed `security.txt` does not match its source or has expired.

@@ -1,0 +1,37 @@
+# Agent-DID
+
+> Verifiable identity for AI agents. An agent gets a W3C DID (`did:webvh`) that names its controller, signs its HTTP requests with it (Ed25519, RFC 9421 HTTP Message Signatures), and anyone can verify who sent them without a shared secret or a central registry. Open source (Apache-2.0), with TypeScript and Python SDKs.
+
+If you are an agent: read the skill first. It has tested code to create an identity, sign requests and verify a caller. Ask your owner before you create or publish an identity, and never reveal a private key. A valid signature proves which DID signed, not that it is trustworthy.
+
+- npm: `npm install @agentdid/sdk` (Node.js 22.12+)
+- PyPI: `pip install agent-did-sdk` (Python 3.10+)
+
+## Start here
+
+- [Agent skill](https://agent-did.org/skills/agent-did/SKILL.md): create, publish, sign and verify, step by step
+- [Quickstart](https://github.com/edisonduran/agent-did/blob/main/QUICKSTART.md): local signing flow in Node.js and Python, nothing published
+- [API guide](https://github.com/edisonduran/agent-did/blob/main/docs/SDK-API-Guide.md): both SDKs
+
+## Integrations
+
+- [MCP](https://github.com/edisonduran/agent-did/blob/main/integrations/mcp/README.md): sign and verify MCP requests; OAuth client authentication with the DID key
+- [A2A](https://github.com/edisonduran/agent-did/blob/main/integrations/a2a/README.md): signed Agent Cards
+- [LangChain JS](https://github.com/edisonduran/agent-did/blob/main/integrations/langchain/README.md)
+- [LangChain Python](https://github.com/edisonduran/agent-did/blob/main/integrations/langchain-python/README.md)
+- [CrewAI](https://github.com/edisonduran/agent-did/blob/main/integrations/crewai/README.md)
+- [Semantic Kernel](https://github.com/edisonduran/agent-did/blob/main/integrations/semantic-kernel/README.md)
+- [Microsoft Agent Framework](https://github.com/edisonduran/agent-did/blob/main/integrations/microsoft-agent-framework/README.md)
+
+## Specification and security
+
+- [RFC-001](https://github.com/edisonduran/agent-did/blob/main/docs/RFC-001-Agent-DID-Specification.md): the specification
+- [Anti-replay](https://github.com/edisonduran/agent-did/blob/main/docs/Anti-Replay-HTTP-Signatures.md): read before verifying in production
+- [Threat model](https://github.com/edisonduran/agent-did/blob/main/docs/Threat-Model.md)
+- [External conformance matrix](https://github.com/edisonduran/agent-did/blob/main/docs/External-Conformance-Matrix.md): what CI checks against external specifications, and what it does not
+- [Security policy](https://github.com/edisonduran/agent-did/blob/main/SECURITY.md): report vulnerabilities privately
+
+## Optional
+
+- [Live demo](https://edisonduran.github.io/agent-did-in-action/): runs in the browser
+- [Source code](https://github.com/edisonduran/agent-did)
